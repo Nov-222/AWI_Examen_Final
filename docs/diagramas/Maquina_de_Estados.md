@@ -44,3 +44,19 @@ stateDiagram-v2
 | Reembolsado | Cualquiera | Estado final |
  
 No existe el estado "Cancelado": el negocio prefiere no permitir cancelaciones. Solo se permiten reembolsos y, para solicitarlos, el cliente debe comunicarse directamente con el administrador.
+
+## 2. Plato
+ 
+```mermaid
+stateDiagram-v2
+    [*] --> Habilitado
+    Habilitado --> Deshabilitado: Cocina o Administrador
+    Deshabilitado --> Habilitado: Cocina o Administrador
+```
+ 
+| Desde | Hacia | Rol autorizado | Condición |
+|---|---|---|---|
+| Habilitado | Deshabilitado | Cocina o Administrador | Los pedidos ya confirmados continúan (RN-04) |
+| Deshabilitado | Habilitado | Cocina o Administrador | Confirmación manual, nunca automática (RN-10) |
+ 
+**Inválido:** pedir un plato deshabilitado, o que un cliente o Finanzas cambie su estado.
