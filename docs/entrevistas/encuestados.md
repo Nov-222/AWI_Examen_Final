@@ -2,7 +2,7 @@
 
 ## Contexto
 
-El negocio es un restaurante pequeño que ofrece [n] platos. Los clientes
+El negocio es un restaurante pequeño que ofrece [4] platos. Los clientes
 realizan sus pedidos por WhatsApp y pasan a recogerlos, aunque ocasionalmente
 se contrata un taxi para enviarlos.
 
@@ -26,6 +26,6 @@ pedido y consultar su estado, para reducir esa carga.
 
 | N.º | Nombre | Rol en el negocio | Funciones | Fecha de entrevista |
 |-----|--------|-------------------|-----------|---------------------|
-| 1 | Nancy Pamela Lara Pradel | Dueña y cocinera | Recibir pedidos por WhatsApp, registrarlos, comprar insumos, registrar ganancias | 2026-12-13 |
+| 1 | Nancy Pamela Lara Pradel | Adminitradora | Recibir pedidos por WhatsApp, registrarlos, comprar insumos, registrar ganancias | 2026-12-13 |
 | 2 | Veronica Lara Pradel | Cocinera | Cocinar, registrar pedidos, verificar insumos restantes | 2026-12-13 |
 | 3 | Aaron Cuellar Lara | Ayudante | Entregar los pedidos que recogen los clientes, cobrar pedidos | 2026-12-13 |
