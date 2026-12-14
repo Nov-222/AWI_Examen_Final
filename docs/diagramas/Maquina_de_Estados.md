@@ -60,3 +60,21 @@ stateDiagram-v2
 | Deshabilitado | Habilitado | Cocina o Administrador | Confirmación manual, nunca automática (RN-10) |
  
 **Inválido:** pedir un plato deshabilitado, o que un cliente o Finanzas cambie su estado.
+
+## 3. Local
+ 
+```mermaid
+stateDiagram-v2
+    [*] --> Cerrado
+    Cerrado --> Abierto: Cocina o Administrador
+    Abierto --> Cerrado: Cocina o Administrador
+```
+ 
+| Desde | Hacia | Rol autorizado | Condición |
+|---|---|---|---|
+| Cerrado | Abierto | Cocina o Administrador | Se pregunta qué platos deshabilitados se habilitan (RN-10) |
+| Abierto | Cerrado | Cocina o Administrador | Sin pedidos en Pendiente ni En preparación (RN-08) |
+ 
+Al cerrar, los pedidos que sigan en Preparado pasan a No recogido (RN-09).
+ 
+**Inválido:** cerrar con pedidos pendientes, o que un cliente o Finanzas abra o cierre el local.
