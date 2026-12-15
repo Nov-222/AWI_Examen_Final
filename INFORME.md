@@ -220,6 +220,23 @@ HTTPS y reparte las peticiones entre `elcortijo`, `elcortijoadmin`, `elcortijodj
 3 horas por sesión. El detalle está en el
 [diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md).
 
+### Base de datos y datos de prueba
+
+El sistema usa una sola base de datos PostgreSQL, que se crea con scripts SQL y se carga con un
+script reproducible. La base tiene dos usuarios de conexión: uno para Django, que lee y escribe,
+y otro para Flask, que solo puede leer. Así, aunque Flask tuviera un error, no podría modificar
+pedidos, precios ni auditoría.
+
+Los datos fijos (los 4 roles, los 8 platos con su precio y la configuración inicial) se cargan al
+crear la base. Para comprobar el rendimiento se genera un volumen de prueba: 100 003 usuarios,
+100 000 pedidos, unas 165 000 líneas de pedido y unas 308 000 filas de auditoría, repartidos en
+3 años de operación simulada. Las tablas pequeñas, como `rol`, `plato`, `configuracion`,
+`identidad` y `disponibilidad_diaria`, no llegan a 100 000 filas por su propia naturaleza.
+
+Las razones de cada cifra, las alternativas descartadas y la forma de reproducir la carga están en
+[Decisión: generación de datos](docs/decisiones/Decision_Generacion_De_Datos.md). El modelo está en
+[Base de datos](docs/diagramas/base-de-datos/Base_de_Datos.md).
+
 ## 10. Documentación
 
 - [Reglas de negocio](REGLAS.md)
@@ -234,3 +251,4 @@ HTTPS y reparte las peticiones entre `elcortijo`, `elcortijoadmin`, `elcortijodj
 - [Evidencias](docs/entrevistas/muestras.md)
 - [Decisión: reparto entre Django y Flask](docs/decisiones/Decision_Django_Flask.md)
 - [Decisión: autenticación compartida](docs/decisiones/Decision_Autenticacion.md)
+- [Decisión: generación de datos de volumen](docs/decisiones/Decision_Generacion_De_Datos.md)
