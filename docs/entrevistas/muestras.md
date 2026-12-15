@@ -9,6 +9,6 @@ Las respuestas detalladas se encuentran en [respuestas.md](respuestas.md).
 
 | N.º | Persona entrevistada | Rol en el negocio | Fecha |
 |-----|----------------------|-------------------|-------|
-| 1 | Nancy Pamela Lara Pradel | Adminitradora | 2026-12-13 |
+| 1 | Nancy Pamela Lara Pradel | Administradora | 2026-12-13 |
 | 2 | Veronica Lara Pradel | Cocinera | 2026-12-13 |
 | 3 | Aaron Cuellar Lara | Ayudante | 2026-12-13 |

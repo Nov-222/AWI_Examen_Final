@@ -5,7 +5,7 @@ final, para no sugerir las respuestas. Pide un ejemplo real cuando algo no quede
 
 ---
 
-## Entrevista 1: Nancy Pamela Lara Pradel (adminitradora)
+## Entrevista 1: Nancy Pamela Lara Pradel (administradora)
 
 - **Fecha:**
 - **Consentimiento para grabar:** Sí / No
