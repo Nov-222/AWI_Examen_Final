@@ -26,3 +26,19 @@ Django ejecuta el negocio y Flask lo analiza.
 - Django lee y escribe en PostgreSQL.
 - Flask usa un usuario de la base de datos con permiso de solo lectura.
 - Django escribe la auditoría; Flask solo la consulta.
+
+## Alternativas descartadas
+
+| Alternativa | Motivo del descarte |
+|---|---|
+| Django para cocina y administración; Flask para clientes y finanzas (por rol) | Crear un pedido aplica varias reglas (RN-04, RN-05, RN-13 y RN-14). Con Flask creando pedidos y Django cambiando sus estados, las reglas quedarían repartidas en dos servidores y habría que mantener el mismo modelo en ambos |
+| Todo en Django y Flask casi vacío | No cumple que cada servidor tenga una responsabilidad propia |
+| Flask para autenticación y notificaciones | Django ya trae usuarios y manejo seguro de contraseñas. Las notificaciones no salen de ninguna entrevista |
+| Dos bases de datos, una por servidor | Obliga a sincronizar datos y duplicar información. El enunciado habla de una sola base |
+
+## Consecuencias
+
+- Cada regla vive en un solo lugar, en Django, con sus pruebas automáticas.
+- Flask no puede modificar datos aunque tenga un error, porque la base de datos se lo impide.
+- Django concentra más trabajo que Flask.
+- Los cambios en las tablas deben coordinarse, porque ambos servidores las leen.
