@@ -29,7 +29,7 @@ stateDiagram-v2
 | Preparado | No recogido | Cocina o Administrador, al cerrar el local | Se cierra el local con el pedido sin recoger (RN-08) |
 | Preparado | Reembolsado | Administrador | Motivo y monto obligatorios (RN-11) |
 | Recogido | Reembolsado | Administrador | Reembolso total, con motivo y monto (RN-10 y RN-11) |
-| No recogido | Reembolsado | Administrador | Motivo y monto obligatorios; el dueño lo autoriza (RN-11 y RN-12) |
+| No recogido | Reembolsado | Administrador | Motivo y monto obligatorios; el dueño lo autoriza (RN-11) |
 
 Un reembolso parcial de un pedido "Recogido" no cambia su estado: se registra el monto en
 la auditoría (RN-10).
@@ -43,7 +43,7 @@ la auditoría (RN-10).
 | En preparación | Pendiente, Recogido, No recogido | No se retrocede ni se entrega sin estar preparado |
 | Preparado | Pendiente, En preparación | No se retrocede |
 | Recogido | Cualquiera excepto Reembolsado | El pedido ya se entregó (RN-10) |
-| No recogido | Cualquiera excepto Reembolsado | Ya está pagado y cuenta como ingreso (RN-12); solo deja de contar si se reembolsa (RN-17) |
+| No recogido | Cualquiera excepto Reembolsado | Ya está pagado y cuenta como ingreso; solo deja de contar si se reembolsa |
 | Reembolsado | Cualquiera | Estado final |
 
 No existe el estado "Cancelado": el negocio prefiere no permitir cancelaciones. Solo se
