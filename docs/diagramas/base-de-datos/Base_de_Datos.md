@@ -43,8 +43,9 @@ comunica directamente con él.
 Ejemplo de reembolso parcial: un pedido de 3 bolsas del que solo se entregaron 2. Se
 devuelve el dinero de los platos faltantes y el pedido sigue como "Recogido".
 
-Los **ingresos** se calculan restando los montos reembolsados al valor de los pedidos
-pagados.
+Los **ingresos** se calculan con el valor de los pedidos pagados. Un pedido "Reembolsado" no
+cuenta, y en un reembolso parcial se descuenta el monto reembolsado. Un pedido "No recogido"
+sí cuenta, porque el cliente ya lo pagó.
 
 ## Decisiones del diseño
 
