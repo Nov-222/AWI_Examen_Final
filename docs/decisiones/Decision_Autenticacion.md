@@ -33,3 +33,25 @@ Los permisos no viajan en el token: cada servidor los deduce de los roles.
   y vincula la cuenta con la tabla `identidad`. Devuelve a React un código de un solo uso que
   se canjea por el token, para que el token no aparezca en la dirección del navegador.
 - El token de acceso dura pocos minutos y se renueva con un token de refresco.
+
+## Alternativas descartadas
+
+| Alternativa | Motivo del descarte |
+|---|---|
+| Firma asimétrica (RS256), con clave privada en Django y pública en Flask | Haría imposible que Flask firme tokens. Se descartó por simplicidad de configuración; es la mejora si se necesita más separación |
+| Sesiones con cookies en cada servidor | Obligan a iniciar sesión dos veces y a mantener dos listas de usuarios |
+| Servicio externo de identidad, como Auth0 o Firebase | Agrega una dependencia y un costo que el enunciado no exige |
+| Flask como servidor de autenticación | Duplicaría usuarios y roles, que ya gestiona Django |
+| Token opaco que Flask consulta a Django en cada petición | Flask dependería de Django en cada llamada y se sumaría carga |
+| Un token sin vencimiento | Un token robado serviría para siempre |
+
+## Consecuencias
+
+- Un solo inicio de sesión sirve para Django y Flask, con los mismos usuarios y roles.
+- Con HS256, quien conozca la clave puede firmar tokens, incluido Flask. Que solo Django
+  firme es una convención del proyecto, no algo que el algoritmo impida.
+- Si se filtra la clave, hay que cambiarla en ambos servidores, lo que cierra todas las sesiones.
+- Un token de acceso no se puede revocar antes de vencer. Se reduce el riesgo con una duración
+  corta y con la invalidación del token de refresco al cerrar sesión.
+- Si cambian los roles de un usuario, el token anterior los conserva hasta que venza.
+- Ambos servidores deben validar el rol, y cuando corresponda, que el recurso sea del usuario.
