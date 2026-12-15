@@ -24,13 +24,14 @@ mismo tipo de token, válido para Django y para Flask.
 
 ## Cuentas
 
-- Quien ingresa por primera vez con Google o GitHub se registra como **cliente**.
+- Quien ingresa por primera vez con Google o GitHub se registra como **cliente** y completa su
+  perfil antes de usar el sistema.
 - Las cuentas de Cocina y Finanzas las crea el administrador, y se vinculan por el correo
   verificado.
 - La tabla `identidad` relaciona las cuentas de Google y GitHub con un mismo usuario, para
   no duplicarlo.
-- Google y GitHub normalmente no entregan el teléfono, por lo que se solicita antes del
-  primer pedido.
+- Google y GitHub normalmente no entregan el teléfono. Tras el primer ingreso con alguno de
+  ellos, un paso de completar perfil lo solicita, porque el campo `telefono` es obligatorio.
 
 ## Decisiones
 
