@@ -1,0 +1,29 @@
+# Por ahora solo la base de datos. Django, Flask, React y Nginx se agregan en sus propias HU.
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - pgdata:/var/lib/postgresql/data                    
+      - ./db/init:/docker-entrypoint-initdb.d:ro           
+    ports:
+      - "5433:5432"                              
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  seed:                                                    
+    build: ./db/seed
+    profiles: ["tools"]
+    env_file: .env
+    environment:
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
