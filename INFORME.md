@@ -233,3 +233,4 @@ HTTPS y reparte las peticiones entre `elcortijo`, `elcortijoadmin`, `elcortijodj
 - [Respuestas](docs/entrevistas/respuestas.md)
 - [Evidencias](docs/entrevistas/muestras.md)
 - [Decisión: reparto entre Django y Flask](docs/decisiones/Decision_Django_Flask.md)
+- [Decisión: autenticación compartida](docs/decisiones/Decision_Autenticacion.md)
