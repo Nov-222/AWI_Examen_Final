@@ -1,0 +1,62 @@
+@startuml
+title Flujo de autenticación
+skinparam shadowing false
+autonumber
+
+actor Usuario
+participant "React" as R
+participant "Django" as D
+participant "Google" as G
+participant "GitHub" as H
+database "PostgreSQL" as DB
+participant "Flask" as F
+
+== Método 1: usuario y contraseña ==
+Usuario -> R : escribe correo y contraseña
+R -> D : POST /auth/login
+D -> DB : buscar usuario por correo
+DB --> D : usuario, hash y roles
+alt contraseña correcta y usuario activo
+  D --> R : token con usuario y roles
+else datos incorrectos o usuario inactivo
+  D --> R : 401 no autorizado
+end
+
+== Método 2: Google ==
+Usuario -> R : "Continuar con Google"
+R -> D : abrir /auth/google
+D --> Usuario : redirigir a Google
+Usuario -> G : inicia sesión y autoriza
+G --> D : retorno con código
+D -> G : cambiar código por datos del usuario
+G --> D : identificador y correo verificado
+D -> DB : buscar identidad o correo\n(si no existe, crear cliente)
+DB --> D : usuario y roles
+D --> R : redirigir con código de un solo uso
+R -> D : canjear el código
+D --> R : token con usuario y roles
+
+== Método 3: GitHub ==
+Usuario -> R : "Continuar con GitHub"
+R -> D : abrir /auth/github
+D --> Usuario : redirigir a GitHub
+Usuario -> H : inicia sesión y autoriza
+H --> D : retorno con código
+D -> H : cambiar código por acceso
+H --> D : acceso temporal
+D -> H : pedir perfil y correo verificado (user:email)
+H --> D : identificador y correo
+D -> DB : buscar identidad o correo\n(si no existe, crear cliente)
+DB --> D : usuario y roles
+D --> R : redirigir con código de un solo uso
+R -> D : canjear el código
+D --> R : token con usuario y roles
+
+== Uso del mismo token ==
+R -> D : petición con token
+D -> D : verificar token y rol
+D --> R : respuesta
+R -> F : petición con token
+F -> F : verificar firma y rol
+F --> R : respuesta, o 401 / 403
+@enduml
