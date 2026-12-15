@@ -64,6 +64,19 @@ su perfil con el teléfono antes de usar el sistema. Las cuentas de Cocina, Fina
 Administrador las crea el administrador.
 
 ## 5. Roles y vistas
+Los roles del sistema describen funciones, no cargos. En un restaurante pequeño una misma
+persona cumple varias, y "ayudante" no es un rol: quien apoya lleva el ticket a la cocina o
+entrega los pedidos, y eso lo hace el rol Cocina.
+
+| Rol | Qué puede hacer | Entrevista de origen | Quién lo ejerce hoy |
+|---|---|---|---|
+| Cliente | Ver el menú, armar su carrito, indicar modificaciones y hora de recojo, finalizar la compra y ver su historial. Con el local cerrado solo ve los platos | Entrevista 1: P2, P4 y P11; Entrevista 2: P7; Entrevista 3: P8 | Los clientes, hoy por WhatsApp |
+| Cocina | Ver los pedidos y su detalle, cambiar su estado hasta entregarlos, abrir y cerrar el local, habilitar y deshabilitar platos y registrar las porciones del día | Entrevista 2: P1, P3 y P9; Entrevista 1: P4; Entrevista 3: P1 y P2 | Verónica, y Aaron cuando lleva tickets o entrega |
+| Finanzas | Consultar el historial de pedidos con filtros por fecha y la última jornada, con sus ganancias y platos más vendidos | Relacionada con Entrevista 1: P8 y P13 | Nancy |
+| Administrador | Gestionar usuarios y roles, el menú, los precios y el máximo de platos por pedido; ver métricas y auditoría; registrar reembolsos. Además tiene asignados los otros tres roles | Entrevista 1: P9, P13 y P14; relacionada con P12; Entrevista 3: P4 y P7 | Nancy |
+
+La separación de Finanzas es una deducción: nadie del negocio la ejerce de forma exclusiva,
+pero permite que una persona vea las cuentas sin cambiar pedidos.
 
 Cada rol navega entre sus vistas con una barra superior, que incluye la opción de ver la
 cuenta y cerrar sesión.
