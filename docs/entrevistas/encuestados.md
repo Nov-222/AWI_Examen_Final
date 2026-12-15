@@ -2,7 +2,7 @@
 
 ## Contexto
 
-El negocio es un restaurante pequeño que ofrece [4] platos. Los clientes
+El negocio es un restaurante pequeño que ofrece [8] platos. Los clientes
 realizan sus pedidos por WhatsApp y pasan a recogerlos, aunque ocasionalmente
 se contrata un taxi para enviarlos.
 

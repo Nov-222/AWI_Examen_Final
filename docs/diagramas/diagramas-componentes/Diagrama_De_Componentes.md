@@ -40,5 +40,6 @@ En Django, la capa de rutas incluye `urls`, `views` y `serializers`.
 - **Un solo token.** Django lo emite; ambos servidores verifican el token y el rol.
 - **Flask con un usuario de solo lectura** en la base de datos, para que no pueda modificar
   información.
-- **Reglas en un módulo de Django.** Los valores como 30 minutos o 6 platos se cambian en un
-  solo lugar y se comprueban con pruebas automáticas. React no los copia; los pide a la API.
+- **Reglas en un módulo de Django.** Valores como los 30 minutos de anticipación o el máximo
+  de platos por pedido se cambian en un solo lugar y se comprueban con pruebas automáticas.
+  React no los copia; los pide a la API.
