@@ -22,8 +22,8 @@ Este proyecto propone una aplicación web para gestionar los pedidos de un resta
 pequeño. Al tratarse de un equipo reducido, cada integrante cumple varias funciones:
 recibir pedidos, cocinar, comprar insumos, entregar, cobrar y registrar las ganancias.
 
-Los requisitos se obtienen de entrevistas con la administradora y cocinera, la cocinera y
-el ayudante del negocio.
+Los requisitos se obtienen de entrevistas con la administradora, la cocinera y el ayudante
+del negocio.
 
 ## 2. Problema
 
@@ -59,7 +59,8 @@ El administrador puede reembolsar un pedido en los casos indicados en las
 Existe una sola pantalla de inicio de sesión. Se puede ingresar con usuario y contraseña,
 Google o GitHub, y el sistema muestra las vistas que corresponden al rol.
 
-Solo los clientes pueden crear su propia cuenta. Las cuentas de Cocina, Finanzas y
+Solo los clientes pueden crear su propia cuenta. Si ingresan con Google o GitHub, completan
+su perfil con el teléfono antes de usar el sistema. Las cuentas de Cocina, Finanzas y
 Administrador las crea el administrador.
 
 ## 5. Roles y vistas
@@ -182,8 +183,8 @@ Flask se organizan en las mismas tres capas:
 
 - Django lee y escribe en la base de datos; Flask usa un usuario de solo lectura.
 - Las reglas de negocio están en un módulo de Django, con pruebas automáticas.
-- Docker Compose levantará React, Django, Flask y PostgreSQL con un solo comando, y otro
-  comando cargará los datos.
+- Docker Compose levantará Nginx, React, Django, Flask y PostgreSQL con un solo comando, y
+  otro comando cargará los datos.
 
 El detalle está en el [diagrama de componentes](docs/diagramas/diagramas-componentes/Diagrama_De_Componentes.md).
 
