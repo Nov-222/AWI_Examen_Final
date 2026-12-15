@@ -13,7 +13,8 @@ equipo pequeño que hoy trabaja con WhatsApp y papel.
 6. [Comportamiento común](#6-comportamiento-común)
 7. [Alcance](#7-alcance)
 8. [Tecnologías](#8-tecnologías)
-9. [Documentación](#9-documentación)
+9. [Arquitectura](#9-arquitectura)
+10. [Documentación](#10-documentación)
 
 ## 1. Introducción
 
@@ -166,9 +167,30 @@ Django ejecuta el negocio y Flask lo analiza.
 - Ambos usan la misma base de datos y el mismo token. Django lo emite; Flask lo verifica y
   comprueba el rol.
 
-## 9. Documentación
+## 9. Arquitectura
+
+![Diagrama de componentes](docs/diagramas/diagramas-componentes/Diagrama_De_Componentes.png)
+
+El sistema tiene una interfaz en React, dos servidores y una sola base de datos. Django y
+Flask se organizan en las mismas tres capas:
+
+| Capa | Responsabilidad |
+|---|---|
+| Rutas | Reciben la petición, verifican token y rol, validan el formato y responden |
+| Servicios | Aplican las reglas, comprueban a quién pertenece cada recurso y manejan las transacciones |
+| Repositorios | Consultan y guardan los datos, con paginación, filtros y orden |
+
+- Django lee y escribe en la base de datos; Flask usa un usuario de solo lectura.
+- Las reglas de negocio están en un módulo de Django, con pruebas automáticas.
+- Docker Compose levantará React, Django, Flask y PostgreSQL con un solo comando, y otro
+  comando cargará los datos.
+
+El detalle está en el [diagrama de componentes](docs/diagramas/diagramas-componentes/Diagrama_De_Componentes.md).
+
+## 10. Documentación
 
 - [Reglas de negocio](REGLAS.md)
+- [Diagrama de componentes](docs/diagramas/diagramas-componentes/Diagrama_De_Componentes.md)
 - [Modelo de datos](docs/diagramas/base-de-datos/Base_de_Datos.md)
 - [Máquinas de estados](docs/diagramas/maquina-estados/Maquina_de_Estados.md)
 - [Personas entrevistadas](docs/entrevistas/encuestados.md)
