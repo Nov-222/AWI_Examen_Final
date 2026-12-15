@@ -1,0 +1,43 @@
+@startuml
+title Diagrama de despliegue
+skinparam shadowing false
+skinparam componentStyle uml2
+skinparam nodesep 40
+skinparam ranksep 60
+
+node "Celular o computadora" as cliente {
+  [Navegador] as nav
+}
+
+cloud "FreeDNS" as dns
+cloud "Google y GitHub" as oauth
+cloud "Let's Encrypt" as le
+
+node "AWS EC2 (IP elástica)" as ec2 {
+  node "Docker Compose (red interna)" as docker {
+    [Nginx\nHTTPS, puertos 80 y 443] as nginx
+    [React\narchivos compilados] as react
+    [Django\npuerto 8000] as django
+    [Flask\npuerto 5000] as flask
+    database "PostgreSQL\npuerto 5432" as db
+  }
+  storage "Volumen de datos" as vdatos
+  storage "Volumen de certificados" as vcert
+}
+
+nav ..> dns : consulta la IP de los subdominios
+nav --> nginx : HTTPS
+
+nginx --> react : elcortijo.chickenkiller.com\nelcortijoadmin.chickenkiller.com
+nginx --> django : elcortijodjango.chickenkiller.com
+nginx --> flask : elcortijoflask.chickenkiller.com
+
+django --> db : lectura y escritura
+flask --> db : solo lectura
+django --> oauth : OAuth (HTTPS)
+nav --> oauth : inicio de sesión
+
+db --> vdatos
+nginx --> vcert
+vcert <.. le : emite el certificado
+@enduml

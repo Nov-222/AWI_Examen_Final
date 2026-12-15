@@ -1,0 +1,105 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity usuario {
+  * id : int <<PK>>
+  --
+  nombre : string
+  apellido_paterno : string
+  apellido_materno : string [0..1]
+  email : string <<UK>>
+  telefono : string
+  nit : string [0..1]
+  password_hash : string [0..1]
+  es_habitual : boolean
+  activo : boolean
+}
+
+entity rol {
+  * id : int <<PK>>
+  --
+  nombre : string <<UK>>
+}
+
+entity usuario_rol {
+  * usuario_id : int <<PK, FK>>
+  * rol_id : int <<PK, FK>>
+}
+
+entity identidad {
+  * id : int <<PK>>
+  --
+  usuario_id : int <<FK>>
+  proveedor : string
+  id_proveedor : string
+}
+
+entity plato {
+  * id : int <<PK>>
+  --
+  nombre : string
+  descripcion : string
+  precio : decimal
+  habilitado : boolean
+}
+
+entity disponibilidad_diaria {
+  * id : int <<PK>>
+  --
+  plato_id : int <<FK>>
+  fecha : date
+  porciones_totales : int
+  porciones_reservadas : int
+}
+
+entity pedido {
+  * id : int <<PK>>
+  --
+  cliente_id : int <<FK>>
+  estado : string
+  creado_en : datetime
+  hora_recojo : datetime
+  hora_salida : datetime [0..1]
+  modificaciones : string [0..1]
+  metodo_pago : string
+  pagado : boolean
+}
+
+entity detalle_pedido {
+  * id : int <<PK>>
+  --
+  pedido_id : int <<FK>>
+  plato_id : int <<FK>>
+  cantidad : int
+  precio_unitario : decimal
+}
+
+entity auditoria {
+  * id : int <<PK>>
+  --
+  usuario_id : int <<FK>>
+  pedido_id : int <<FK>> [0..1]
+  accion : string
+  motivo : string [0..1]
+  monto : decimal [0..1]
+  fecha : datetime
+}
+
+entity configuracion {
+  * id : int <<PK>>
+  --
+  local_abierto : boolean
+  max_platos_pedido : int
+}
+
+usuario ||--o{ usuario_rol
+rol ||--o{ usuario_rol
+usuario ||--o{ identidad
+usuario ||--o{ pedido
+pedido ||--|{ detalle_pedido
+plato ||--o{ detalle_pedido
+plato ||--o{ disponibilidad_diaria
+usuario ||--o{ auditoria
+pedido |o--o{ auditoria
+@enduml

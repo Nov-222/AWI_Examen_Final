@@ -1,0 +1,74 @@
+@startuml
+title Componentes del sistema de pedidos
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam nodesep 25
+skinparam ranksep 55
+
+package "React (interfaz)" as react {
+  [Autenticación] as r_auth
+  [Cliente] as r_cliente
+  [Cocina] as r_cocina
+  [Finanzas] as r_finanzas
+  [Administrador] as r_admin
+  [Cliente de la API] as api
+}
+
+package "Django (operación)" as django {
+  [Rutas Django] as d_rutas
+  [Verificación de token y rol] as d_permisos
+  package "Servicios" as d_servicios {
+    [Autenticación y token] as d_auth
+    [Usuarios y roles] as d_usuarios
+    [Menú y disponibilidad] as d_menu
+    [Pedidos y reembolsos] as d_pedidos
+    [Local y configuración] as d_local
+    [Reglas de negocio] as reglas
+  }
+  [Repositorios Django] as d_repo
+}
+
+package "Flask (análisis)" as flask {
+  [Rutas Flask] as f_rutas
+  [Verificación de token y rol] as f_token
+  package "Servicios " as f_servicios {
+    [Historial y jornada] as f_historial
+    [Métricas] as f_metricas
+    [Auditoría] as f_auditoria
+  }
+  [Repositorios Flask] as f_repo
+}
+
+database "PostgreSQL" as db
+cloud "Google y GitHub" as oauth
+
+r_auth --> api
+r_cliente --> api
+r_cocina --> api
+r_finanzas --> api
+r_admin --> api
+
+api --> d_rutas : HTTPS, JSON y token
+api --> f_rutas : HTTPS, JSON y token
+
+d_rutas --> d_permisos
+d_rutas --> d_auth
+d_rutas --> d_usuarios
+d_rutas --> d_menu
+d_rutas --> d_pedidos
+d_rutas --> d_local
+d_menu --> reglas
+d_pedidos --> reglas
+d_local --> reglas
+d_servicios --> d_repo
+d_auth --> oauth : OAuth
+
+f_rutas --> f_token
+f_rutas --> f_historial
+f_rutas --> f_metricas
+f_rutas --> f_auditoria
+f_servicios --> f_repo
+
+d_repo --> db : lectura y escritura
+f_repo --> db : solo lectura
+@enduml
