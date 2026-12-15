@@ -187,10 +187,20 @@ Flask se organizan en las mismas tres capas:
 
 El detalle está en el [diagrama de componentes](docs/diagramas/diagramas-componentes/Diagrama_De_Componentes.md).
 
+### Autenticación
+
+![Flujo de autenticación](docs/diagramas/Flujo-autenticacion/Diagrama_De_Autenticacion.png)
+
+Se puede ingresar con usuario y contraseña, Google o GitHub. En los tres casos Django
+emite el mismo tipo de token, que Django y Flask verifican junto con el rol en cada
+petición. El detalle está en el
+[flujo de autenticación](docs/diagramas/Flujo-autenticacion/Diagrama_De_Autenticacion.md).
+
 ## 10. Documentación
 
 - [Reglas de negocio](REGLAS.md)
 - [Diagrama de componentes](docs/diagramas/diagramas-componentes/Diagrama_De_Componentes.md)
+- [Flujo de autenticación](docs/diagramas/Flujo-autenticacion/Diagrama_De_Autenticacion.md)
 - [Modelo de datos](docs/diagramas/base-de-datos/Base_de_Datos.md)
 - [Máquinas de estados](docs/diagramas/maquina-estados/Maquina_de_Estados.md)
 - [Personas entrevistadas](docs/entrevistas/encuestados.md)
