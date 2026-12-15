@@ -189,18 +189,29 @@ El detalle está en el [diagrama de componentes](docs/diagramas/diagramas-compon
 
 ### Autenticación
 
-![Flujo de autenticación](docs/diagramas/Flujo-autenticacion/Diagrama_De_Autenticacion.png)
+![Flujo de autenticación](docs/diagramas/flujo-autenticacion/Diagrama_De_Autenticacion.png)
 
 Se puede ingresar con usuario y contraseña, Google o GitHub. En los tres casos Django
 emite el mismo tipo de token, que Django y Flask verifican junto con el rol en cada
 petición. El detalle está en el
-[flujo de autenticación](docs/diagramas/Flujo-autenticacion/Diagrama_De_Autenticacion.md).
+[flujo de autenticación](docs/diagramas/flujo-autenticacion/Diagrama_De_Autenticacion.md).
+
+### Despliegue
+
+![Diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.png)
+
+El sistema se despliega en AWS EC2 con Docker Compose. Nginx es la única entrada, atiende
+HTTPS y reparte las peticiones entre `elcortijo`, `elcortijoadmin`, `elcortijodjango` y
+`elcortijoflask`, todos en `chickenkiller.com`. El servidor solo puede permanecer encendido
+3 horas por sesión. El detalle está en el
+[diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md).
 
 ## 10. Documentación
 
 - [Reglas de negocio](REGLAS.md)
 - [Diagrama de componentes](docs/diagramas/diagramas-componentes/Diagrama_De_Componentes.md)
-- [Flujo de autenticación](docs/diagramas/Flujo-autenticacion/Diagrama_De_Autenticacion.md)
+- [Flujo de autenticación](docs/diagramas/flujo-autenticacion/Diagrama_De_Autenticacion.md)
+- [Diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md)
 - [Modelo de datos](docs/diagramas/base-de-datos/Base_de_Datos.md)
 - [Máquinas de estados](docs/diagramas/maquina-estados/Maquina_de_Estados.md)
 - [Personas entrevistadas](docs/entrevistas/encuestados.md)
