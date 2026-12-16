@@ -56,7 +56,7 @@ export default function Carrito() {
     try {
       const pedido = await comprar(carrito, hora, accessToken);
       vaciar();
-      navigate("/pedido-confirmado", { state: { pedido } });
+      navigate("/mis-pedidos", { state: { pedidoNuevo: pedido.id } }); // HU-07: al terminar, el cliente va a su historial
     } catch (e) {
       setRechazo(e.message); // RN-01, RN-02, RN-04, RN-05, RN-13 y RN-14: 422 con el código de la regla
       setEnviando(false);
@@ -139,3 +139,4 @@ export default function Carrito() {
     </>
   );
 }
+

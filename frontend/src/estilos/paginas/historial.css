@@ -1,0 +1,23 @@
+.historial__titulo { margin: 0 0 1rem; font-size: 1.5rem; }
+.historial__filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0.5rem; }
+.historial__campo {
+  flex: 1 1 12rem; padding: 0.625rem; font: inherit; background: var(--color-superficie);
+  border: 1px solid var(--color-borde); border-radius: var(--radio);
+}
+.historial__lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+.historial__pedido { padding: 1rem; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio); }
+.historial__cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.historial__numero { margin: 0; font-size: 1.125rem; }
+.historial__estado {
+  padding: 0.125rem 0.625rem; font-size: 0.875rem; font-weight: 600; white-space: nowrap;
+  color: var(--color-suave); border: 1px solid currentColor; border-radius: 999px;
+}
+.historial__estado--pendiente { color: var(--color-info); }
+.historial__estado--en_preparacion { color: var(--color-acento); }
+.historial__estado--preparado { color: var(--color-exito); }
+.historial__estado--no_recogido { color: var(--color-error); }
+.historial__dato { margin: 0.5rem 0; color: var(--color-suave); }
+.historial__platos { margin: 0.75rem 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; }
+.historial__plato { display: flex; justify-content: space-between; gap: 1rem; }
+.historial__total { margin: 0.5rem 0 0; font-size: 1.125rem; font-weight: 700; text-align: right; }
+.historial__paginas { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }
