@@ -16,7 +16,7 @@ equipo pequeño que hoy trabaja con WhatsApp y papel.
 9. [Arquitectura](#9-arquitectura)
 10. [Cumplimiento de requisitos](#10-cumplimiento-de-requisitos)
 11. [Cómo ejecutarlo](#11-cómo-ejecutarlo)
-12. [Despliegue y direcciones](#12-despliegue-y-direcciones)
+12. [Despliegue planteado (no aplicado)](#12-despliegue-planteado-no-aplicado)
 13. [Limitaciones conocidas](#13-limitaciones-conocidas)
 14. [Documentación](#14-documentación)
 15. [Estado de implementación y trazabilidad por historias de usuario](#15-estado-de-implementación-y-trazabilidad-por-historias-de-usuario)
@@ -185,8 +185,8 @@ En el alcance implementado en esta etapa se encuentran operativas de extremo a e
 | Servidores | Django y Flask |
 | Base de datos | PostgreSQL |
 | Ejecución | Docker Compose |
-| Entrada y HTTPS | Nginx, con certificado de Let's Encrypt |
-| Despliegue | AWS EC2 |
+| Entrada y HTTPS | Nginx; HTTPS con Let's Encrypt (planteado, no aplicado) |
+| Despliegue | AWS EC2 (planteado, no aplicado) |
 
 ### Reparto entre Django y Flask
 
@@ -235,7 +235,7 @@ El detalle está en el [diagrama de componentes](docs/diagramas/diagramas-compon
 
 | Desde | Hacia | Forma |
 |---|---|---|
-| React | Django y Flask | HTTPS, JSON y token |
+| React | Django y Flask | HTTP con JSON y token (HTTPS en el despliegue planteado) |
 | Django | Google y GitHub | OAuth |
 | Django | PostgreSQL | Lectura y escritura |
 | Flask | PostgreSQL | Solo lectura |
@@ -297,7 +297,7 @@ Los montos totales de los pedidos y las métricas de ingresos se calculan dinám
 | 8 | Arquitectura por capas | Rutas, servicios y repositorios en Django y Flask, y flujo página -> servicio -> repositorio en React | `backend_django/api/`, `backend_flask/api/`, `frontend/src/` | No aplica |
 | 9 | PostgreSQL y Docker Compose | Un comando levanta todo y otro carga los datos | `docker-compose.yml`, `db/` | Ver sección 11 |
 | 10 | Jornada de trabajo completa | Ver tabla siguiente | `frontend/src/` | Verificación funcional de interfaz y compilación (`npm run build`) |
-| 11 | Todo desplegado | AWS EC2, Nginx, HTTPS y cuatro subdominios | [Diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md) | Ver sección 12 |
+| 11 | Todo desplegado | **No cumplido.** Solo está planteado: AWS EC2, Nginx, HTTPS y cuatro subdominios | [Diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md) | Sin verificar (ver sección 12) |
 
 ### Requisito 10: jornada de trabajo completa
 
@@ -331,27 +331,39 @@ docker compose exec backend_django python manage.py test --settings=config.setti
 docker compose exec backend_flask python -m unittest discover -s tests -t .
 ```
 
-## 12. Despliegue y direcciones
+## 12. Despliegue planteado (no aplicado)
 
-El sistema se despliega en una instancia AWS EC2 con Docker Compose. Nginx es la única
-entrada, atiende HTTPS y reparte las peticiones según el subdominio. Los subdominios se
-administran en FreeDNS y apuntan a la IP elástica de la instancia.
+> **Estado:** el despliegue no se aplicó. Lo que sigue es el diseño propuesto; las direcciones
+> no están publicadas y el sistema solo se ejecuta con Docker Compose en local (ver
+> [sección 11](#11-cómo-ejecutarlo)).
 
-| Dirección | Destino |
+Se plantea desplegar el sistema en una instancia AWS EC2 con Docker Compose. Nginx sería la
+única entrada, atendería HTTPS y repartiría las peticiones según el subdominio. Los
+subdominios se administrarían en FreeDNS y apuntarían a la IP elástica de la instancia.
+
+| Dirección prevista | Destino |
 |---|---|
-| https://elcortijo.chickenkiller.com | React: aplicación |
-| https://elcortijoadmin.chickenkiller.com | React: panel de administración |
-| https://elcortijodjango.chickenkiller.com | Django |
-| https://elcortijoflask.chickenkiller.com | Flask |
+| `elcortijo.chickenkiller.com` | React: aplicación |
+| `elcortijoadmin.chickenkiller.com` | React: panel de administración |
+| `elcortijodjango.chickenkiller.com` | Django |
+| `elcortijoflask.chickenkiller.com` | Flask |
 
-![Diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.png)
+![Diagrama de despliegue planteado](docs/diagramas/despliegue/Diagrama_De_Despliegue.png)
 
-Los tres métodos de ingreso (usuario y contraseña, Google OAuth y GitHub OAuth) operan sobre HTTPS en producción mediante `BACKEND_PUBLIC_URL`, callbacks registrados en los proveedores y canje de código de un solo uso (`POST /api/auth/canjear-codigo`). El detalle está en el
+Para que los tres métodos de ingreso (usuario y contraseña, Google y GitHub) funcionen en
+producción habría que configurar `BACKEND_PUBLIC_URL`, el CORS y registrar los callbacks en
+los proveedores. El canje de código de un solo uso (`POST /api/auth/canjear-codigo`) ya está
+implementado. El detalle está en el
 [diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md).
 
 ## 13. Limitaciones conocidas
 
-- El servidor solo puede permanecer encendido 3 horas por sesión. Antes de la defensa se inicia la instancia EC2, se verifica el estado de los contenedores (`docker compose ps`, con `seed` en estado `Exited 0` y servicios activos) y se comprueba la respuesta HTTPS de los cuatro subdominios y los flujos de autenticación.
+- El sistema no está desplegado en internet: no hay HTTPS ni subdominios activos, y el ingreso
+  con Google y GitHub no se ha probado en producción.
+- El servidor previsto solo puede permanecer encendido 3 horas por sesión. Cuando se despliegue,
+  antes de la defensa habrá que iniciar la instancia EC2, verificar los contenedores
+  (`docker compose ps`, con `seed` en estado `Exited 0` y servicios activos) y comprobar la
+  respuesta HTTPS de los cuatro subdominios y los flujos de autenticación.
 - Con HS256, quien conozca la clave puede firmar tokens; que solo Django firme es una
   convención del proyecto.
 - Un token de acceso no se puede revocar antes de vencer, y si cambian los roles de un
