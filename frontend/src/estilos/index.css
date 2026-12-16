@@ -8,9 +8,11 @@
 @import "./componentes/boton.css";
 @import "./componentes/aviso.css";
 @import "./componentes/encabezado.css";
+@import "./componentes/cantidad.css";
 
 @import "./paginas/login.css";
 @import "./paginas/inicio.css";
 @import "./paginas/cuenta.css";
 @import "./paginas/menu.css";
+@import "./paginas/carrito.css";
 

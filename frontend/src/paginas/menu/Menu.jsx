@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { useCarrito } from "../../contextos/useCarrito.js";
 import { useSesion } from "../../contextos/SesionContexto.jsx";
 import { INTERVALO_MS, TAMANO_PAGINA, verMenu } from "../../servicios/menuServicio.js";
 import Aviso from "../../componentes/Aviso.jsx";
 import Boton from "../../componentes/Boton.jsx";
+import Cantidad from "../../componentes/Cantidad.jsx";
 import Encabezado from "../../componentes/Encabezado.jsx";
 import Pagina from "../../componentes/Pagina.jsx";
 
@@ -19,6 +21,7 @@ export default function Menu() {
   const [menu, setMenu] = useState(null);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const { carrito, unidades, cambiarCantidad } = useCarrito(usuario.id);
 
   useEffect(() => {
     let vigente = true; // si el filtro cambia, se ignora la respuesta anterior (CC-2)
@@ -49,6 +52,7 @@ export default function Menu() {
       <Encabezado usuario={usuario.nombre} />
       <Pagina>
         <h1 className="menu__titulo">Menú</h1>
+        <Boton to="/carrito" variante="secundario">Ver carrito ({unidades})</Boton>
 
         <div className="menu__filtros">
           <input className="menu__campo" type="search" aria-label="Buscar plato" placeholder="Buscar plato"
@@ -83,6 +87,11 @@ export default function Menu() {
                 </div>
                 <p className="menu__descripcion">{plato.descripcion}</p>
                 <p className="menu__estado">{estadoDe(plato, menu.local_abierto)}</p>
+                {(plato.se_puede_agregar || carrito.platos[plato.id] > 0) && (
+                  <Cantidad nombre={plato.nombre} valor={carrito.platos[plato.id] ?? 0}
+                    puedeSumar={plato.se_puede_agregar} // RN-04, RN-13
+                    alCambiar={(n) => cambiarCantidad(plato.id, n)} />
+                )}
               </li>
             ))}
           </ul>
