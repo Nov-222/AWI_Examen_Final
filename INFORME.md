@@ -261,30 +261,49 @@ en la [decisión de autenticación](docs/decisiones/Decision_Autenticacion.md).
 
 ![Modelo de datos](docs/diagramas/base-de-datos/Diagrama_Base_De_Datos.png)
 
-El sistema usa una sola base de datos PostgreSQL, que se crea con scripts SQL (`db/init/01-roles.sh`, `02-schema.sql`, `03-catalogo.sql`, `04-permisos.sh`) y se carga con un
-script reproducible (`db/seed/seed.py`, semilla fija 42). Los modelos de Django declaran `managed = False`, manteniendo el esquema SQL como única fuente de verdad. La base tiene dos usuarios de
-conexión: uno para Django, que lee y escribe, y otro para Flask, que solo puede leer y tiene revocado el acceso a las tablas de sesión (`token_refresco` y `codigo_oauth`). Así,
-aunque Flask tuviera un error, no podría modificar pedidos, precios, auditoría ni acceder a credenciales de sesión.
+El sistema usa una sola base de datos PostgreSQL con 12 tablas:
 
-Los datos fijos (los 4 roles, los 8 platos con su precio y la configuración inicial) se cargan al
-crear la base. Para comprobar el rendimiento se genera un volumen de prueba repartido en 3 años
-de operación simulada (2023-12-16 a 2026-12-14):
+| Grupo | Tablas | Para qué |
+|---|---|---|
+| Cuentas | `usuario`, `rol`, `usuario_rol` | Personas y sus roles |
+| Acceso | `identidad`, `token_refresco`, `codigo_oauth` | Google, GitHub y sesiones |
+| Menú | `plato`, `disponibilidad_diaria` | Platos y porciones por día |
+| Pedidos | `pedido`, `detalle_pedido` | Compras y sus platos |
+| Control | `auditoria`, `configuracion` | Registro de acciones y estado del local |
+
+**Creación y permisos.** La base se crea con los scripts de `db/init/` (`01-roles.sh`,
+`02-schema.sql`, `03-catalogo.sql` y `04-permisos.sh`). Los modelos de Django declaran
+`managed = False`, así que el esquema SQL es la única fuente de verdad. Hay dos usuarios de
+conexión: el de Django lee y escribe; el de Flask solo lee y no tiene acceso a
+`token_refresco` ni a `codigo_oauth`. Por eso Flask no puede modificar pedidos, precios ni
+auditoría.
+
+**Integridad.** Las claves foráneas, los valores únicos y las restricciones `CHECK` impiden,
+por ejemplo, reservar más porciones que las disponibles o guardar un estado de pedido que no
+existe. El total de un pedido no se almacena: se calcula como
+`SUM(cantidad × precio_unitario)`, y los ingresos descuentan los reembolsos.
+
+**Datos de volumen.** Los 4 roles, los 8 platos y la configuración inicial se cargan al crear
+la base. El script `db/seed/seed.py` (semilla fija 42) genera 3 años de operación simulada
+(2023-12-16 a 2026-12-14) y al final verifica que los datos sean coherentes:
 
 | Tabla | Filas | Tipo |
 |---|---|---|
-| `usuario` | 100 004 | Dominio (100 000 clientes y 4 cuentas de personal de prueba) |
+| `usuario` | 100 004 | Dominio (100 000 clientes y 4 cuentas de personal) |
 | `usuario_rol` | 100 007 | Dominio |
 | `pedido` | 100 000 | Dominio |
-| `detalle_pedido` | unas 165 000 | Dominio |
-| `auditoria` | unas 308 000 | Dominio |
-| `identidad` | unas 30 000 | Solo clientes que entran con Google o GitHub (30 % simulado) |
-| `disponibilidad_diaria` | 8 760 | Catálogo calendario: 8 platos × 1 095 días |
+| `detalle_pedido` | 165 125 | Dominio |
+| `auditoria` | 307 911 | Dominio |
+| `identidad` | 29 871 | Solo clientes con Google o GitHub (30 % simulado) |
+| `disponibilidad_diaria` | 8 760 | Calendario: 8 platos × 1 095 días |
 | `rol`, `plato`, `configuracion` | 4, 8 y 1 | Catálogos fijos |
-| `token_refresco`, `codigo_oauth` | Dinámicas | Tablas operativas de sesiones y canje OAuth gestionadas exclusivamente por Django |
+| `token_refresco`, `codigo_oauth` | 0 al cargar | Temporales: se llenan al usar el sistema |
 
-Los montos totales de los pedidos y las métricas de ingresos se calculan dinámicamente en consultas de solo lectura (`SUM(cantidad * precio_unitario)` y deducción de reembolsos parciales) sin almacenar columnas redundantes. Las razones de cada cifra, las alternativas descartadas y la forma de reproducir la carga están en
-[Decisión: generación de datos](docs/decisiones/Decision_Generacion_De_Datos.md). El modelo está en
-[Base de datos](docs/diagramas/base-de-datos/Base_de_Datos.md).
+`identidad` y `disponibilidad_diaria` no llegan a 100 000 filas. La primera depende de
+cuántos clientes usan Google o GitHub, y la segunda de los platos y los días de operación.
+
+Más detalle en [Base de datos](docs/diagramas/base-de-datos/Base_de_Datos.md) y en
+[Decisión: generación de datos](docs/decisiones/Decision_Generacion_De_Datos.md).
 
 ## 10. Cumplimiento de requisitos
 
