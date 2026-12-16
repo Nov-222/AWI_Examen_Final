@@ -14,5 +14,11 @@ export function useCarrito(usuarioId) {
     unidades: contarUnidades(carrito),
     cambiarCantidad: (platoId, cantidad) => setCarrito((c) => conCantidad(c, platoId, cantidad)),
     cambiar: (campos) => setCarrito((c) => ({ ...c, ...campos })),
+    // Se guarda de inmediato: si se navega justo después (al terminar la compra), la página se desmonta
+    // antes de que el efecto de arriba guarde, y el carrito vaciado volvería a leerse lleno.
+    vaciar: () => {
+      carritoRepositorio.guardar(usuarioId, CARRITO_VACIO);
+      setCarrito(CARRITO_VACIO);
+    },
   };
 }

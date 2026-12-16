@@ -532,7 +532,7 @@ Plantilla:
 - Rama y PR: feat/hu-06-compra, #(pendiente)
 - Archivos creados o cambiados:
   - backend_django/api/: models/pedido.py (+1 línea en models/__init__.py), repositorios/pedido_repositorio.py, servicios/pedido_servicio.py, rutas/pedido_rutas.py, tests/test_pedido.py (nuevos); reglas.py (funciones `exigir_*`) y comun/errores.py (`PLATO_INEXISTENTE`) (cambiados)
-  - frontend/src/: repositorios/pedidoRepositorio.js, servicios/pedidoServicio.js, paginas/pedido/PedidoConfirmado.jsx, rutas/modulos/pedidoRutas.jsx, estilos/paginas/pedido.css (+1 @import) (nuevos); paginas/carrito/Carrito.jsx (cambiado: botón "Confirmar y pagar")
+  - frontend/src/: repositorios/pedidoRepositorio.js, servicios/pedidoServicio.js, paginas/pedido/PedidoConfirmado.jsx, rutas/modulos/pedidoRutas.jsx, estilos/paginas/pedido.css (+1 @import) (nuevos); paginas/carrito/Carrito.jsx (cambiado: botón "Confirmar y pagar"), contextos/useCarrito.js (cambiado: `vaciar()`)
 - Funciones y endpoints:
   - pedido_servicio.crear_pedido(): una transacción que valida las reglas, crea el pedido y sus líneas y reserva las porciones
   - POST /api/pedidos: rol cliente; cuerpo `{platos: [{plato_id, cantidad}], modificaciones, hora_recojo: "HH:MM"}`; 201 con id, estado, pagado, hora_recojo, modificaciones, total y platos; 400 VAL-02; 401; 403 AUTH-06 o PERFIL-01; 404 PED-01; 422 con `code` RN-13, RN-04, RN-02, RN-05 o RN-14 (en ese orden)
@@ -544,6 +544,7 @@ Plantilla:
   - La hora de recojo llega como "HH:MM" de hoy en La Paz; el servidor arma la fecha. Debe ser 30 minutos o más después del momento de la compra, medido con segundos
   - El total se calcula al responder y no se guarda; cada línea guarda el `precio_unitario` vigente
   - Con éxito, React vacía el carrito y va a una pantalla provisional `/pedido-confirmado`. Cuando exista HU-07 (historial), ir allí. Si el servidor rechaza la compra, el carrito queda igual y se muestra el mensaje
+  - El carrito se vacía con `vaciar()` de `useCarrito`, que guarda en `sessionStorage` en el acto. Cambiar solo el estado no basta: al navegar, la página se desmonta antes de que el efecto guarde y el carrito vuelve a leerse lleno. Excepción a "no editar existentes"
   - `POST /api/pedidos` usa la ruta `pedidos`; HU-07 debe agregar el GET en esa misma ruta (despachando por método) o usar otra
   - Un plato que no existe responde 404 `PED-01`; el máximo de 50 platos distintos y de 1000 unidades por línea es solo un límite de formato
 

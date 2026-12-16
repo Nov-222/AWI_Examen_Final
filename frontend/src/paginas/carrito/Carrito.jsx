@@ -15,7 +15,7 @@ import Pagina from "../../componentes/Pagina.jsx";
 export default function Carrito() {
   const { usuario, accessToken } = useSesion().sesion;
   const navigate = useNavigate();
-  const { carrito, unidades, cambiarCantidad, cambiar } = useCarrito(usuario.id);
+  const { carrito, unidades, cambiarCantidad, cambiar, vaciar } = useCarrito(usuario.id);
   const [menu, setMenu] = useState(null);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
@@ -55,7 +55,7 @@ export default function Carrito() {
     setRechazo("");
     try {
       const pedido = await comprar(carrito, hora, accessToken);
-      cambiar({ platos: {}, modificaciones: "", hora: "" });
+      vaciar();
       navigate("/pedido-confirmado", { state: { pedido } });
     } catch (e) {
       setRechazo(e.message); // RN-01, RN-02, RN-04, RN-05, RN-13 y RN-14: 422 con el código de la regla
