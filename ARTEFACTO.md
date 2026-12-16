@@ -304,7 +304,7 @@ Reglas descartadas, que no se implementan: RN-06, RN-12 y RN-17.
 
 ## 12. Historias y trazabilidad
 
-Orden de desarrollo: HU-00, HU-01 y HU-02 (terminadas), HU-03, HU-16, HU-17, HU-11, HU-12, HU-10, HU-04 a HU-06, HU-08, HU-09, HU-07, HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
+Orden de desarrollo: HU-00 a HU-03 (terminadas), HU-16, HU-17, HU-11, HU-12, HU-10, HU-04 a HU-06, HU-08, HU-09, HU-07, HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
 
 Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de trazabilidad del informe.
 
@@ -313,7 +313,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-00 (técnica) | Relacionada con E1: P7, P8, P9, P12, P13 y P14; E2: P2 y P8; E3: P3 y P7 | todos | (pendiente) | no aplica | `db/seed/seed.py` (verifica coherencia al terminar) |
 | HU-01 | Relacionada con E1: P11; E3: P2 | todos | (pendiente) | `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/canjear-codigo`, `GET /api/auth/oauth/<proveedor>/login`, `GET /api/auth/oauth/<proveedor>/callback` | `backend_django/api/tests/` (test_login, test_oauth, test_refresco, test_tokens) |
 | HU-02 | Relacionada con E1: P2 y P11; E3: P2 y P10 | cliente | (pendiente) | `POST /api/auth/registro`, `PATCH /api/cuenta/perfil` | `backend_django/api/tests/` (test_registro, test_perfil) |
-| HU-03 | Relacionada con E3: P2 y P10 | todos | | | |
+| HU-03 | Relacionada con E3: P2 y P10 | todos | (pendiente) | `GET /api/cuenta`, `POST /api/auth/logout` | `backend_django/api/tests/test_sesion.py` |
 | HU-04 | E1: P2, P4 y P11; E2: P6 y P9 | cliente, RN-04, RN-13 | | | |
 | HU-05 | E1: P2; E2: P7; E3: P8 | cliente, RN-01, RN-05 | | | |
 | HU-06 | E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9 | cliente, RN-02, 04, 05, 13, 14 | | | |
@@ -334,7 +334,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker) HU-01 (ingreso) y HU-02 (registro y completar perfil). **Sigue:** HU-03.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil) y HU-03 (mi cuenta y cierre de sesión). **Sigue:** HU-16.
 
 **Avisos conocidos**
 
@@ -469,6 +469,26 @@ Plantilla:
   - Un solo apellido materno y NIT opcionales; no se usan en el sistema
   - El bloqueo por perfil incompleto vive en el servidor (`exigir_perfil_completo`) y en la ruta del frontend; el personal (cocina, finanzas) no es redirigido a completar perfil
   - Sin cambio de esquema ni de permisos de base de datos
+
+### HU-03: Ver mi cuenta y cerrar sesión
+- Estado: terminada
+- Rama y PR: feat/hu-03-cuenta, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_django/api/servicios/sesion_servicio.py y rutas/sesion_rutas.py (nuevos); tests/test_sesion.py (nuevo)
+  - frontend/src/repositorios/sesionRepositorio.js, servicios/sesionServicio.js, paginas/cuenta/MiCuenta.jsx, rutas/modulos/cuentaRutas.jsx, estilos/paginas/cuenta.css (nuevos)
+  - frontend/src/componentes/Encabezado.jsx y estilos/componentes/encabezado.css (cambiados: enlace a Mi cuenta y botón de cerrar sesión); estilos/index.css (+1 @import)
+- Funciones y endpoints:
+  - sesion_servicio.py: ver_cuenta(), cerrar_sesion()
+  - GET /api/cuenta: cualquier rol; 200 con {usuario}; 401 AUTH-05
+  - POST /api/auth/logout: público; {refresh_token}; 200; 400 VAL-02; 401 AUTH-02; repetirlo no es error
+- Reglas implementadas: ninguna
+- Pruebas: test_sesion.py (7)
+- Decisiones o supuestos (no vienen de entrevistas):
+  - Excepción a "no editar existentes": la barra superior es un componente compartido
+  - Cerrar sesión borra sessionStorage y recarga en /ingreso: así se descartan token, estado y caché en memoria. Las HU siguientes no deben guardar datos del usuario en localStorage
+  - Se cierra solo la sesión actual, no las de otros dispositivos
+  - El token de acceso ya emitido sigue siendo válido hasta vencer (JWT sin estado); se revoca el de refresco
+  - Si no hay conexión al cerrar sesión, se borra en el navegador y el refresco queda sin revocar hasta vencer
 
 ## 15. Al terminar cada HU
 
