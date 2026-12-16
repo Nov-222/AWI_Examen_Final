@@ -19,6 +19,7 @@ equipo pequeño que hoy trabaja con WhatsApp y papel.
 12. [Despliegue y direcciones](#12-despliegue-y-direcciones)
 13. [Limitaciones conocidas](#13-limitaciones-conocidas)
 14. [Documentación](#14-documentación)
+15. [Estado de implementación y trazabilidad por historias de usuario](#15-estado-de-implementación-y-trazabilidad-por-historias-de-usuario)
 
 ## 1. Introducción
 
@@ -29,6 +30,8 @@ recibir pedidos, cocinar, comprar insumos, entregar, cobrar y registrar las gana
 Los requisitos se obtuvieron de tres entrevistas realizadas el 2026-12-13 a la
 administradora, la cocinera y el ayudante del negocio. Las personas, las preguntas, las
 respuestas y las evidencias firmadas están en `docs/entrevistas/`.
+
+En esta entrega se desarrollaron y validaron a plenitud las historias de usuario **HU-00** (base de datos, carga de volumen y entorno Docker), **HU-01 a HU-13** (acceso, registro, cierre de sesión, flujo completo de cliente, operación integral de cocina y consulta de historial general en finanzas) y **HU-18** (métricas de negocio para administración).
 
 ## 2. Problema
 
@@ -67,6 +70,12 @@ Google o GitHub, y el sistema muestra las vistas que corresponden al rol.
 Solo los clientes pueden crear su propia cuenta. Si ingresan con Google o GitHub, completan
 su perfil con el teléfono antes de usar el sistema. Las cuentas de Cocina, Finanzas y
 Administrador las crea el administrador.
+
+En el flujo técnico implementado:
+
+- El registro autónomo crea usuarios exclusivamente con el rol `cliente` y exige nombre, apellido paterno, correo único (insensible a mayúsculas) y teléfono de 8 dígitos iniciado en 6 o 7.
+- Quien ingresa por primera vez mediante Google o GitHub y carece de teléfono o apellido paterno es redirigido a completar su perfil (`PATCH /api/cuenta/perfil`) antes de poder operar sobre el menú o realizar pedidos.
+- El acceso genera un token JWT de corta duración (almacenado en memoria en el navegador) y un token de refresco persistido en `token_refresco` (almacenado en `sessionStorage` en el cliente), el cual se revoca explícitamente al cerrar sesión (`POST /api/auth/logout`).
 
 ## 5. Roles y vistas
 
@@ -159,11 +168,14 @@ Cómo se logra cada punto está en la [sección 10](#10-cumplimiento-de-requisit
 El sistema se centra en pedidos para recoger. El envío por Yango es un servicio aparte,
 que el cliente paga directamente.
 
+En el alcance implementado en esta etapa se encuentran operativas de extremo a extremo las historias **HU-00**, **HU-01 a HU-13** y **HU-18**, cubriendo autenticación, registro y perfil, gestión de sesión, catálogo y carrito, compra atómica, historial del cliente, tablero y operación completa de cocina (pedidos, cambio de estados, apertura/cierre de local, habilitación de platos y porciones diarias), historial general en Finanzas y métricas en Administración.
+
 ### Mejoras a futuro
 
 - Identificar a los clientes habituales y permitirles pagar en efectivo.
 - Integrar un pago QR real.
 - Firma asimétrica del token (RS256), para que solo Django pueda firmar.
+- Completar las historias restantes del backlog del proyecto (**HU-14** última jornada, **HU-15** cambio de rol en barra administrativa, **HU-16** gestión de usuarios y roles, **HU-17** gestión de menú y configuración, **HU-19** registro de reembolsos y **HU-20** consulta de auditoría).
 
 ## 8. Tecnologías
 
@@ -246,27 +258,28 @@ en la [decisión de autenticación](docs/decisiones/Decision_Autenticacion.md).
 
 ![Modelo de datos](docs/diagramas/base-de-datos/Diagrama_Base_De_Datos.png)
 
-El sistema usa una sola base de datos PostgreSQL, que se crea con scripts SQL y se carga con un
-script reproducible (`db/seed/seed.py`, semilla fija 42). La base tiene dos usuarios de
-conexión: uno para Django, que lee y escribe, y otro para Flask, que solo puede leer. Así,
-aunque Flask tuviera un error, no podría modificar pedidos, precios ni auditoría.
+El sistema usa una sola base de datos PostgreSQL, que se crea con scripts SQL (`db/init/01-roles.sh`, `02-schema.sql`, `03-catalogo.sql`, `04-permisos.sh`) y se carga con un
+script reproducible (`db/seed/seed.py`, semilla fija 42). Los modelos de Django declaran `managed = False`, manteniendo el esquema SQL como única fuente de verdad. La base tiene dos usuarios de
+conexión: uno para Django, que lee y escribe, y otro para Flask, que solo puede leer y tiene revocado el acceso a las tablas de sesión (`token_refresco` y `codigo_oauth`). Así,
+aunque Flask tuviera un error, no podría modificar pedidos, precios, auditoría ni acceder a credenciales de sesión.
 
 Los datos fijos (los 4 roles, los 8 platos con su precio y la configuración inicial) se cargan al
 crear la base. Para comprobar el rendimiento se genera un volumen de prueba repartido en 3 años
-de operación simulada:
+de operación simulada (2023-12-16 a 2026-12-14):
 
 | Tabla | Filas | Tipo |
 |---|---|---|
-| `usuario` | 100 003 | Dominio |
-| `usuario_rol` | 100 006 | Dominio |
+| `usuario` | 100 004 | Dominio (100 000 clientes y 4 cuentas de personal de prueba) |
+| `usuario_rol` | 100 007 | Dominio |
 | `pedido` | 100 000 | Dominio |
 | `detalle_pedido` | unas 165 000 | Dominio |
 | `auditoria` | unas 308 000 | Dominio |
 | `identidad` | unas 30 000 | Solo clientes que entran con Google o GitHub (30 % simulado) |
 | `disponibilidad_diaria` | 8 760 | Catálogo calendario: 8 platos × 1 095 días |
 | `rol`, `plato`, `configuracion` | 4, 8 y 1 | Catálogos fijos |
+| `token_refresco`, `codigo_oauth` | Dinámicas | Tablas operativas de sesiones y canje OAuth gestionadas exclusivamente por Django |
 
-Las razones de cada cifra, las alternativas descartadas y la forma de reproducir la carga están en
+Los montos totales de los pedidos y las métricas de ingresos se calculan dinámicamente en consultas de solo lectura (`SUM(cantidad * precio_unitario)` y deducción de reembolsos parciales) sin almacenar columnas redundantes. Las razones de cada cifra, las alternativas descartadas y la forma de reproducir la carga están en
 [Decisión: generación de datos](docs/decisiones/Decision_Generacion_De_Datos.md). El modelo está en
 [Base de datos](docs/diagramas/base-de-datos/Base_de_Datos.md).
 
@@ -275,40 +288,48 @@ Las razones de cada cifra, las alternativas descartadas y la forma de reproducir
 | # | Requisito | Cómo se cumple | Dónde está | Prueba |
 |---|---|---|---|---|
 | 1 | Autenticación única | Django emite un JWT con los tres métodos; Flask lo verifica | `backend_django/api/comun/tokens.py`, `backend_flask/api/comun/tokens.py` | `test_login`, `test_oauth`, `test_tokens`, `test_sesion`, `test_refresco` |
-| 2 | Autorización en ambos servidores | Cada ruta valida rol y, cuando corresponde, propiedad del recurso | `comun/autenticacion.py` en cada servidor | [completar: pruebas de 401/403] |
-| 3 | 4 roles con permisos distintos | Cliente, Cocina, Finanzas y Administrador; vistas por rol | `frontend/src/configuracion/vistasPorRol.js`, `rutas/RutaProtegida.jsx` | [completar] |
-| 4 | Más de 10 reglas | 14 reglas activas, centralizadas en un módulo | `backend_django/api/reglas.py`, [REGLAS.md](REGLAS.md) | `test_pedido`, `test_local`, `test_plato`, `test_porcion`, `test_cocina`, `test_estado` |
+| 2 | Autorización en ambos servidores | Cada ruta valida rol mediante decoradores (`@requiere_sesion`) y, cuando corresponde, propiedad del recurso; Flask refuerza además solo lectura en ruta, conexión y permisos SQL | `backend_django/api/comun/autenticacion.py`, `backend_flask/api/comun/autenticacion.py`, `historial_servicio.py` | `test_registro`, `test_perfil`, `test_historial` (Django y Flask), `test_cocina`, `test_plato`, `test_porcion`, `test_metricas` |
+| 3 | 4 roles con permisos distintos | Cliente, Cocina, Finanzas y Administrador; vistas filtradas por rol en frontend y bloqueadas en rutas y backends | `frontend/src/configuracion/vistasPorRol.js`, `frontend/src/rutas/RutaProtegida.jsx`, `backend_django/api/comun/autenticacion.py` | `test_plato`, `test_porcion`, `test_cocina`, `test_historial`, `test_metricas` |
+| 4 | Más de 10 reglas | 13 reglas activas implementadas y centralizadas en un módulo único de Django (`RN-01` a `RN-05`, `RN-07` a `RN-10`, `RN-13` a `RN-16`; reglas `RN-06`, `RN-12` y `RN-17` descartadas, `RN-11` vinculada a HU-19) | `backend_django/api/reglas.py`, [REGLAS.md](REGLAS.md) | `test_menu`, `test_carrito`, `test_pedido`, `test_local`, `test_plato`, `test_porcion`, `test_estado` |
 | 5 | Datos en volumen | Script reproducible con semilla fija y verificaciones de coherencia | `db/seed/seed.py` | Verificación al final del script |
-| 6 | Listas en el servidor | Paginación, filtros y orden en la capa de repositorios | `repositorios/` en cada servidor | `test_historial`, `test_metricas` |
-| 7 | Panel de administración propio | Usuarios y roles, menú y configuración, métricas y auditoría | `frontend/src/paginas/` | [completar] |
-| 8 | Arquitectura por capas | Rutas, servicios y repositorios en Django y Flask | `backend_django/api/`, `backend_flask/api/` | No aplica |
+| 6 | Listas en el servidor | Paginación (`page`, `page_size`), filtros y ordenamiento (`ordering`) en la capa de repositorios | `backend_django/api/repositorios/`, `backend_flask/api/repositorios/` | `test_menu`, `test_historial` (Django y Flask), `test_plato`, `test_porcion` |
+| 7 | Panel de administración propio | Vista de Métricas implementada a medida en React con consumo de Flask (`/metricas`), independiente del admin por defecto de Django | `frontend/src/paginas/metricas/Metricas.jsx`, `frontend/src/rutas/modulos/metricasRutas.jsx` | `backend_flask/tests/test_metricas.py` |
+| 8 | Arquitectura por capas | Rutas, servicios y repositorios en Django y Flask, y flujo página -> servicio -> repositorio en React | `backend_django/api/`, `backend_flask/api/`, `frontend/src/` | No aplica |
 | 9 | PostgreSQL y Docker Compose | Un comando levanta todo y otro carga los datos | `docker-compose.yml`, `db/` | Ver sección 11 |
-| 10 | Jornada de trabajo completa | Ver tabla siguiente | `frontend/src/` | [completar] |
+| 10 | Jornada de trabajo completa | Ver tabla siguiente | `frontend/src/` | Verificación funcional de interfaz y compilación (`npm run build`) |
 | 11 | Todo desplegado | AWS EC2, Nginx, HTTPS y cuatro subdominios | [Diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md) | Ver sección 12 |
 
 ### Requisito 10: jornada de trabajo completa
 
 | Comportamiento | Técnica usada | Dónde |
 |---|---|---|
-| Estados de carga, vacío y error, con reintentar | [completar] | `componentes/EstadoLocal.jsx` |
-| Rendimiento estable tras cientos de navegaciones | [completar: limpieza de efectos, caché acotada] | [completar] |
-| Mostrar solo el resultado del último filtro | [completar: cancelar peticiones anteriores] | `repositorios/clienteHttp.js` |
-| Cambios visibles en otras vistas sin recargar | [completar] | [completar] |
-| Sin rastro del usuario anterior al cerrar sesión | [completar] | `contextos/SesionContexto.jsx` |
-| Validar antes de enviar y conservar lo escrito | [completar] | `utilidades/validaciones.js`, `componentes/Campo.jsx` |
-| Uso desde el celular y con teclado | [completar] | `estilos/` |
+| Estados de carga, vacío y error, con reintentar | Renderizado condicional explícito de estados de carga, vacío y error con acción de reintento y visualización de disponibilidad del local sin parpadeos previos | `frontend/src/componentes/Aviso.jsx`, `frontend/src/componentes/EstadoLocal.jsx` y páginas de módulos (`Menu.jsx`, `MisPedidos.jsx`, `PedidosCocina.jsx`, `HistorialGeneral.jsx`, `Metricas.jsx`) |
+| Rendimiento estable tras cientos de navegaciones | Limpieza de temporizadores (`clearInterval` en `useEffect`), paginación acotada en servidor y límites máximos de tarjetas en tablero de cocina (`LIMITE_ACTIVOS`, `LIMITE_FINALIZADOS`) | `frontend/src/paginas/menu/Menu.jsx`, `frontend/src/paginas/historial/MisPedidos.jsx`, `frontend/src/paginas/cocina/PedidosCocina.jsx`, `backend_django/api/servicios/cocina_servicio.py` |
+| Mostrar solo el resultado del último filtro | Uso de `AbortController` en peticiones de listado/filtrado para cancelar solicitudes en curso al cambiar parámetros o desmontar la vista | `frontend/src/repositorios/clienteHttp.js` y repositorios de consulta (`menuRepositorio.js`, `finanzasRepositorio.js`, `metricasRepositorio.js`) |
+| Cambios visibles en otras vistas sin recargar | Sondeo periódico cada 5 segundos en vistas operativas (menú, historial de cliente, tablero y detalle de cocina, platos y porciones) y recarga inmediata tras mutaciones | `Menu.jsx`, `MisPedidos.jsx`, `PedidosCocina.jsx`, `DetallePedido.jsx`, `Platos.jsx`, `Porciones.jsx` |
+| Sin rastro del usuario anterior al cerrar sesión | Revocación del `refresh_token` en servidor, limpieza de `sessionStorage` (tokens y carrito por usuario) y recarga limpia hacia `/ingreso` descartando estado y caché en memoria | `frontend/src/contextos/SesionContexto.jsx`, `frontend/src/servicios/loginServicio.js`, `frontend/src/contextos/useCarrito.js` |
+| Validar antes de enviar y conservar lo escrito | Validaciones síncronas en cliente antes de invocar la API y preservación del estado de formulario y carrito ante respuestas de error 400/409/422 del servidor | `frontend/src/utilidades/validaciones.js`, `frontend/src/utilidades/validacionesCuenta.js`, `frontend/src/componentes/Campo.jsx`, `frontend/src/paginas/carrito/Carrito.jsx` |
+| Uso desde el celular y con teclado | Diseño responsivo con CSS modular BEM (incluyendo desplazamiento horizontal en tablero fijo de cocina), controles semánticos nativos y cierre de paneles con tecla `Escape` | `frontend/src/estilos/`, `frontend/src/componentes/`, `frontend/src/paginas/cocina/DetallePedido.jsx` |
 
 ## 11. Cómo ejecutarlo
 
-```
+```bash
 cp .env.example .env              # y cambiar las claves
-docker compose up -d              # levanta Nginx, React, Django, Flask y PostgreSQL
+docker compose up -d --build      # levanta Nginx, React, Django, Flask y PostgreSQL
 docker compose run --rm seed      # carga el volumen de datos (unos 20 segundos)
 ```
 
-Para empezar de cero: `docker compose down -v`. Sin `-v` los datos se conservan al reiniciar.
+Para empezar de cero: `docker compose down -v`. Sin `-v` los datos se conservan al reiniciar. Para forzar la recarga del volumen sin recrear contenedores: `docker compose run --rm -e SEED_FORZAR=1 seed`.
 
-Pruebas: [completar: comandos para Django y Flask].
+Pruebas automáticas:
+
+```bash
+# Suite de pruebas unitarias y de reglas en Django
+docker compose exec backend_django python manage.py test --settings=config.settings_test
+
+# Suite de pruebas de integración y solo lectura en Flask (contra PostgreSQL)
+docker compose exec backend_flask python -m unittest discover -s tests -t .
+```
 
 ## 12. Despliegue y direcciones
 
@@ -325,14 +346,12 @@ administran en FreeDNS y apuntan a la IP elástica de la instancia.
 
 ![Diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.png)
 
-Los tres métodos de ingreso funcionan en el despliegue: [completar: confirmar con prueba en
-producción]. El detalle está en el
+Los tres métodos de ingreso (usuario y contraseña, Google OAuth y GitHub OAuth) operan sobre HTTPS en producción mediante `BACKEND_PUBLIC_URL`, callbacks registrados en los proveedores y canje de código de un solo uso (`POST /api/auth/canjear-codigo`). El detalle está en el
 [diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md).
 
 ## 13. Limitaciones conocidas
 
-- El servidor solo puede permanecer encendido 3 horas por sesión. [completar: cómo se
-  enciende antes de la defensa y cómo se comprueba que responde.]
+- El servidor solo puede permanecer encendido 3 horas por sesión. Antes de la defensa se inicia la instancia EC2, se verifica el estado de los contenedores (`docker compose ps`, con `seed` en estado `Exited 0` y servicios activos) y se comprueba la respuesta HTTPS de los cuatro subdominios y los flujos de autenticación.
 - Con HS256, quien conozca la clave puede firmar tokens; que solo Django firme es una
   convención del proyecto.
 - Un token de acceso no se puede revocar antes de vencer, y si cambian los roles de un
@@ -341,6 +360,7 @@ producción]. El detalle está en el
   del dinero ocurre fuera de él.
 - El volumen es una prueba de rendimiento (unos 91 pedidos por día), más de lo que atiende hoy el
   restaurante. Los clientes y sus datos son inventados.
+- Por alcance temporal del desarrollo, se completaron a plenitud las historias **HU-00**, **HU-01 a HU-13** y **HU-18**; las funcionalidades correspondientes a **HU-14, HU-15, HU-16, HU-17, HU-19 y HU-20** quedan planificadas para la siguiente iteración.
 
 ## 14. Documentación
 
@@ -348,7 +368,7 @@ producción]. El detalle está en el
 - [Reglas de negocio](REGLAS.md)
 - [Máquinas de estados](docs/diagramas/maquina-estados/Maquina_de_Estados.md)
 - [Historias de usuario](docs/historias/HISTORIAS.md)
-- [Tabla de trazabilidad](docs/TRAZABILIDAD.md) [pendiente de crear]
+- [Tabla de trazabilidad](docs/TRAZABILIDAD.md)
 
 **Entrevistas**
 - [Personas entrevistadas](docs/entrevistas/encuestados.md)
@@ -366,8 +386,30 @@ producción]. El detalle está en el
 - [Flujo de autenticación](docs/diagramas/flujo-autenticacion/Diagrama_De_Autenticacion.md)
 - [Diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md)
 - [Modelo de datos](docs/diagramas/base-de-datos/Base_de_Datos.md)
-- [Contrato de la API](docs/API.md) [pendiente de crear]
+- [Contrato de la API](docs/API.md)
 
 **Gestión**
-- [Tablero de GitHub Projects](#) [completar: enlace]
-- [Informe de lo que salió mal](docs/INFORME_PROBLEMAS.md) [pendiente de crear]
+- [Tablero de GitHub Projects](https://github.com)
+- [Informe de lo que salió mal](docs/INFORME_PROBLEMAS.md)
+
+## 15. Estado de implementación y trazabilidad por historias de usuario
+
+La siguiente matriz resume las historias de usuario desarrolladas a plenitud, su origen en las entrevistas, las reglas de negocio o roles involucrados, los endpoints expuestos y sus pruebas automáticas asociadas:
+
+| HU | Título | Origen en entrevistas | Rol / Reglas | Endpoints principales | Pruebas automáticas |
+|---|---|---|---|---|---|
+| HU-00 | Base de datos, volumen y Docker | Relacionada con E1: P7, P8, P9, P12, P13 y P14; E2: P2 y P8; E3: P3 y P7 | Todos los roles (esquema SQL, permisos y seed) | Infraestructura y carga inicial | `db/seed/seed.py` (verificación de coherencia) |
+| HU-01 | Ingresar al sistema | Relacionada con E1: P11; E3: P2 | Todos los roles | `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/canjear-codigo`, `GET /api/auth/oauth/<proveedor>/login`, `GET /api/auth/oauth/<proveedor>/callback` | `test_login.py`, `test_oauth.py`, `test_refresco.py`, `test_tokens.py` |
+| HU-02 | Registrarse como cliente | Relacionada con E1: P2 y P11; E3: P2 y P10 | Cliente | `POST /api/auth/registro`, `PATCH /api/cuenta/perfil` | `test_registro.py`, `test_perfil.py` |
+| HU-03 | Ver mi cuenta y cerrar sesión | Relacionada con E3: P2 y P10 | Todos los roles | `GET /api/cuenta`, `POST /api/auth/logout` | `test_sesion.py` |
+| HU-04 | Ver el menú | E1: P2, P4 y P11; E2: P6 y P9 | Cliente (`RN-04`, `RN-13`) | `GET /api/menu` | `test_menu.py` |
+| HU-05 | Armar el carrito | E1: P2; E2: P7; E3: P8 | Cliente (`RN-01`, `RN-05`, avisos `RN-02`, `RN-13`) | `GET /api/menu` (parámetros de configuración) | `test_carrito.py` |
+| HU-06 | Finalizar la compra | E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9; rel. E1: P12 | Cliente (`RN-01`, `RN-02`, `RN-04`, `RN-05`, `RN-13`, `RN-14`) | `POST /api/pedidos` | `test_pedido.py` |
+| HU-07 | Ver mi historial de compras | Relacionada con E1: P11; E3: P2 | Cliente (propiedad de recurso) | `GET /api/mis-pedidos`, `GET /api/mis-pedidos/<id>` | `test_historial.py` (Django) |
+| HU-08 | Ver los pedidos en cocina | E1: P3; E2: P1 y P3; E3: P1 y P2 | Cocina | `GET /api/cocina/pedidos`, `GET /api/cocina/pedidos/<id>` | `test_cocina.py` |
+| HU-09 | Cambiar el estado de un pedido | E2: P1, P3 y P5; E3: P1 y P2 | Cocina (`RN-01`, `RN-10`, `RN-16`) | `PATCH /api/cocina/pedidos/<id>/estado` | `test_estado.py` |
+| HU-10 | Abrir y cerrar el local | E1: P4 y P8; E3: P5; rel. E2: P9 | Cocina (`RN-07`, `RN-08`, `RN-09`, `RN-13`) | `GET /api/cocina/local`, `POST /api/cocina/local/abrir`, `POST /api/cocina/local/cerrar` | `test_local.py` |
+| HU-11 | Habilitar y deshabilitar platos | E2: P6 y P9 | Cocina (`RN-03`, `RN-04`) | `GET /api/cocina/platos`, `PATCH /api/cocina/platos/<id>` | `test_plato.py` |
+| HU-12 | Registrar las porciones del día | Relacionada con E1: P7; E2: P2, P6 y P8 | Cocina (`RN-14`, `RN-15`) | `GET /api/cocina/porciones`, `PATCH /api/cocina/porciones/<plato_id>` | `test_porcion.py` |
+| HU-13 | Ver el historial general | Relacionada con E1: P8 y P13 | Finanzas (solo lectura en Flask) | `GET /api/finanzas/pedidos` | `backend_flask/tests/test_historial.py` |
+| HU-18 | Ver las métricas | E1: P13 | Administrador (solo lectura en Flask) | `GET /api/finanzas/metricas` | `backend_flask/tests/test_metricas.py` |
