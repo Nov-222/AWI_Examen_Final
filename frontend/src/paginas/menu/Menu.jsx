@@ -7,6 +7,7 @@ import Aviso from "../../componentes/Aviso.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import Cantidad from "../../componentes/Cantidad.jsx";
 import Encabezado from "../../componentes/Encabezado.jsx";
+import EstadoLocal from "../../componentes/EstadoLocal.jsx";
 import Pagina from "../../componentes/Pagina.jsx";
 
 function estadoDe(plato, localAbierto) {
@@ -54,6 +55,7 @@ export default function Menu() {
       <Pagina>
         <h1 className="menu__titulo">Menú</h1>
         <Boton to="/carrito" variante="secundario">Ver carrito ({unidades})</Boton>
+        <EstadoLocal abierto={menu?.local_abierto} />
 
         <div className="menu__filtros">
           <input className="menu__campo" type="search" aria-label="Buscar plato" placeholder="Buscar plato"
@@ -73,9 +75,6 @@ export default function Menu() {
           </>
         )}
         {!menu && !error && <p className="pagina__estado">Cargando…</p>}
-        {menu && !menu.local_abierto && (
-          <Aviso>El local está cerrado. Puedes ver los platos, pero no hacer pedidos.</Aviso> // RN-13
-        )}
         {menu && menu.results.length === 0 && <p className="pagina__estado">No hay platos para mostrar.</p>}
 
         {menu && (

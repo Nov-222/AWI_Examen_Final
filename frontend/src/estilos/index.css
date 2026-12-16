@@ -9,6 +9,7 @@
 @import "./componentes/aviso.css";
 @import "./componentes/encabezado.css";
 @import "./componentes/cantidad.css";
+@import "./componentes/estadoLocal.css";
 
 @import "./paginas/login.css";
 @import "./paginas/inicio.css";

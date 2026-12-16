@@ -7,6 +7,7 @@ import Aviso from "../../componentes/Aviso.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import Cantidad from "../../componentes/Cantidad.jsx";
 import Encabezado from "../../componentes/Encabezado.jsx";
+import EstadoLocal from "../../componentes/EstadoLocal.jsx";
 import Pagina from "../../componentes/Pagina.jsx";
 
 export default function Carrito() {
@@ -49,6 +50,7 @@ export default function Carrito() {
       <Pagina>
         <h1 className="carrito__titulo">Carrito</h1>
         <Boton to="/menu" variante="secundario">Volver al menú</Boton>
+        <EstadoLocal abierto={menu?.local_abierto} />
 
         {error && (
           <>
@@ -61,9 +63,6 @@ export default function Carrito() {
 
         {filas.length > 0 && (
           <>
-            {!menu.local_abierto && (
-              <Aviso tipo="error">El local está cerrado: por ahora no se puede pedir.</Aviso> // RN-13
-            )}
             {maximo && unidades > maximo && (
               <Aviso tipo="error">El máximo por pedido es de {maximo} platos y llevas {unidades}.</Aviso> // RN-02
             )}
