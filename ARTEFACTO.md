@@ -583,12 +583,14 @@ Plantilla:
   - cocina_servicio.ver_tablero(): las cuatro columnas con `count` (total real) y `results` (los que se muestran)
   - cocina_servicio.ver_pedido(): detalle con cliente, teléfono, platos, modificaciones, total y estado
   - comun/pedidos.py: total_de(), unidades_de(), linea_a_diccionario() (cálculos que comparten las vistas de cocina; el total no se guarda)
-  - GET /api/cocina/pedidos: rol cocina (el administrador también lo tiene); 200 con `columnas`: lista de { id (pendiente, en_preparacion, preparado, finalizados), count, results }; cada tarjeta trae id, estado, cliente, fecha_recojo, hora_recojo, unidades, total y con_modificaciones; 401; 403 AUTH-06
+  - GET /api/cocina/pedidos: rol cocina (el administrador también lo tiene); 200 con `fecha` (la jornada), `local_abierto` y `columnas`: lista de { id (pendiente, en_preparacion, preparado, finalizados), count, results }; solo pedidos de la jornada de hoy; cada tarjeta trae id, estado, cliente, fecha_recojo, hora_recojo, unidades, total y con_modificaciones; 401; 403 AUTH-06
   - GET /api/cocina/pedidos/<id>: rol cocina; 200 con id, estado, pagado, creado_en, fecha_recojo, hora_recojo, modificaciones, total, platos y cliente { nombre, telefono }; 401; 403 AUTH-06; 404 `PED-03`
 - Reglas implementadas: ninguna RN (la HU no tiene reglas de negocio)
-- Pruebas: test_cocina.py (13)
+- Pruebas: test_cocina.py (15)
 - Decisiones o supuestos (no vienen de entrevistas):
-  - Cada columna muestra un máximo: 50 en los activos (por hora de recojo, el que vence primero) y 20 en Finalizados (los más recientes). El `count` entrega el total real; la pantalla avisa "Mostrando N de M". Sin tope, Finalizados traería los 100 000 pedidos del seed. Los límites son `LIMITE_ACTIVOS` y `LIMITE_FINALIZADOS` en `cocina_servicio.py`
+  - El tablero muestra solo los pedidos de la jornada de hoy (día calendario en La Paz según `creado_en`, sección 9), es decir, los hechos mientras el local atiende. Sin ese filtro, Finalizados traería los 96 000 pedidos del seed. Si un pedido quedara pendiente de un día anterior no se vería (RN-07 impide cerrar el local con pedidos `pendiente` o `en_preparacion`, así que no debería ocurrir). La respuesta trae `fecha` y `local_abierto`, y la pantalla muestra el estado del local
+  - Aun dentro de la jornada, cada columna muestra un máximo: 50 en los activos (por hora de recojo, el que vence primero) y 20 en Finalizados (los más recientes). El `count` entrega el total real; la pantalla avisa "Mostrando N de M". Los límites son `LIMITE_ACTIVOS` y `LIMITE_FINALIZADOS` en `cocina_servicio.py`
+  - Tablero fijo: cuatro columnas en una fila y de altura fija; cada columna se desplaza por dentro y la página no crece. En pantallas angostas el tablero se desplaza hacia los lados. La página usa su propio contenedor `cocina` (más ancho que `Pagina`)
   - Finalizados agrupa `recogido` y `no_recogido`, como dice la historia. Los `reembolsado` no aparecen en el tablero
   - Los pedidos con modificaciones se distinguen con una franja y la etiqueta "Con modificaciones" en la tarjeta; el texto completo se ve en el detalle
   - El tablero y el detalle abierto se vuelven a pedir cada 5 segundos (sin WebSockets), igual que el menú; así un pedido nuevo aparece sin recargar
