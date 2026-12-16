@@ -64,15 +64,21 @@ class Estado(Base):
         self.assertEqual((r.status_code, r.json()["code"]), (422, "RN-10"))
         self.assertEqual(self.estado_de(p), "recogido")
 
-    def test_rn_16_avisa_sin_bloquear_con_mas_de_6_platos(self):
-        """RN-16: con 6 platos en preparacion no avisa; con 7 avisa y deja avanzar."""
-        self.pedido(estado="en_preparacion", cantidad=6)
-        self.assertIsNone(self.cambiar(self.pedido().id, {"estado": "en_preparacion"}).json()["advertencia"])
+    def test_rn_16_avisa_sin_bloquear_cuando_se_pasa_de_6_platos(self):
+        """RN-16: con 5 y 6 platos en preparacion no avisa; al llegar a 7 avisa y deja avanzar."""
+        for cantidad in (5, 1):
+            r = self.cambiar(self.pedido(cantidad=cantidad).id, {"estado": "en_preparacion"})
+            self.assertIsNone(r.json()["advertencia"])
         p = self.pedido()
         r = self.cambiar(p.id, {"estado": "en_preparacion"})
         self.assertEqual(r.status_code, 200)
         self.assertIn("7 platos", r.json()["advertencia"])
         self.assertEqual(self.estado_de(p), "en_preparacion")
+
+    def test_rn_16_un_solo_pedido_grande_tambien_avisa(self):
+        """RN-16: un pedido de 10 platos avisa aunque la cocina este vacia."""
+        r = self.cambiar(self.pedido(cantidad=10).id, {"estado": "en_preparacion"})
+        self.assertIn("10 platos", r.json()["advertencia"])
 
     def test_sin_estado_400_y_pedido_inexistente_404(self):
         self.assertEqual(self.cambiar(self.pedido().id, {}).status_code, 400)

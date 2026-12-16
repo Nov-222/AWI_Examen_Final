@@ -298,7 +298,7 @@ Si no actualiza ninguna fila, no alcanza y se rechaza con RN-14.
 | RN-13 | No se aceptan pedidos con el local cerrado | `api/reglas.py::local_acepta_pedidos` | En el menú: 200 con `local_abierto: false`. Al comprar: 422 `RN-13` (`api/reglas.py::exigir_local_abierto`) | `tests/test_menu.py::test_rn_13_con_el_local_cerrado_no_se_puede_agregar_nada`, `tests/test_pedido.py::test_rn_13_con_el_local_cerrado_responde_422` |
 | RN-14 | No se piden más porciones que las disponibles del día | `api/repositorios/pedido_repositorio.py::reservar_porciones` (UPDATE atómico) y `api/reglas.py::exigir_porciones` | 422 `RN-14`; no queda nada reservado | `tests/test_pedido.py::test_rn_14_sin_porciones_suficientes_responde_422_y_no_reserva_nada` |
 | RN-15 | Las porciones del día solo se cambian con el local cerrado | | | |
-| RN-16 | Advertencia si hay más de 6 platos en preparación, sin bloquear | `api/reglas.py::advertencia_de_cocina` | 200 con `advertencia` | `tests/test_estado.py::test_rn_16_avisa_sin_bloquear_con_mas_de_6_platos` |
+| RN-16 | Advertencia si hay más de 6 platos en preparación, sin bloquear | `api/reglas.py::advertencia_de_cocina` | 200 con `advertencia` | `tests/test_estado.py::test_rn_16_avisa_sin_bloquear_cuando_se_pasa_de_6_platos` |
 
 Reglas descartadas, que no se implementan: RN-06, RN-12 y RN-17.
 
@@ -607,10 +607,10 @@ Plantilla:
   - estado_servicio.cambiar_estado(): bloquea el pedido, valida, guarda y audita en una transacción
   - PATCH /api/cocina/pedidos/<id>/estado: rol cocina; {estado}; 200 con id, estado, advertencia; 400 VAL-02; 401; 403 AUTH-06; 404 PED-03; 422 RN-01, RN-10 o PED-04
 - Reglas implementadas: RN-01, RN-10, RN-16 en api/reglas.py
-- Pruebas: test_estado.py (7)
+- Pruebas: test_estado.py (8)
 - Decisiones o supuestos (no vienen de entrevistas):
   - Se avanza un paso a la vez: pendiente, en_preparacion, preparado, recogido
-  - RN-16 cuenta los platos (unidades) de todos los pedidos en preparación antes de sumar el nuevo
+  - RN-16 cuenta los platos (unidades) de todos los pedidos en preparación incluido el que entra. Decidido al probar; el texto de HU-09 y REGLAS.md ("si ya hay más de 6") debe actualizarse
   - Al pasar a recogido se guarda hora_salida
 
 ## 15. Al terminar cada HU
