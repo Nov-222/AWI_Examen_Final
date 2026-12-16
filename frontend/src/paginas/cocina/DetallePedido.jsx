@@ -92,7 +92,14 @@ export default function DetallePedido({ id, token, alCerrar, alCambiar }) {
             : <p className="cocina__dato">Sin modificaciones.</p>}
           <p className="cocina__total">Total: Bs {pedido.total}</p>
 
-          {aviso && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
+          {aviso?.tipo === "error" && <Aviso tipo="error">{aviso.texto}</Aviso>}
+          {aviso?.tipo === "info" && ( // RN-16
+            <div className="cocina__toast" role="status">
+              <span>⚠ {aviso.texto}</span>
+              <button type="button" className="cocina__toast-cerrar" aria-label="Cerrar advertencia"
+                onClick={() => setAviso(null)}>×</button>
+            </div>
+          )}
           {AVANCES[pedido.estado] && (
             <Boton type="button" disabled={enviando} onClick={() => avanzar(AVANCES[pedido.estado].estado)}>
               {enviando ? "Guardando…" : AVANCES[pedido.estado].texto}

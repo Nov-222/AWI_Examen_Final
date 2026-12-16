@@ -88,9 +88,9 @@ def transicion_de_cocina_permitida(anterior, nuevo):
     return TRANSICIONES_COCINA.get(anterior) == nuevo
 
 
-# RN-16: advertencia si ya hay mas de 6 platos en preparacion, sin bloquear.
+# RN-16: advertencia si, contando el pedido que entra, hay mas de 6 platos en preparacion, sin bloquear.
 # Origen: HU-09. Respuesta: 200 con "advertencia". Prueba: tests/test_estado.py::test_rn_16_...
 def advertencia_de_cocina(platos_en_preparacion):
     if platos_en_preparacion > PLATOS_ADVERTENCIA:
-        return f"Ya había {platos_en_preparacion} platos en preparación (más de {PLATOS_ADVERTENCIA})."
+        return f"Hay {platos_en_preparacion} platos en preparación (más de {PLATOS_ADVERTENCIA})."
     return None

@@ -18,9 +18,9 @@ def cambiar_estado(usuario_id, pedido_id, datos):
         anterior = pedido.estado
         if not reglas.transicion_de_cocina_permitida(anterior, nuevo):
             raise ApiError(422, *TRANSICION_INVALIDA)
-        advertencia = None
-        if nuevo == "en_preparacion":
-            advertencia = reglas.advertencia_de_cocina(estado_repo.platos_en_preparacion())  # RN-16
         estado_repo.guardar_estado(pedido, nuevo, timezone.now() if nuevo == "recogido" else pedido.hora_salida)
         estado_repo.registrar_cambio(usuario_id, pedido.id, anterior, nuevo)
+        advertencia = None
+        if nuevo == "en_preparacion":  # se cuenta despues de guardar: incluye este pedido
+            advertencia = reglas.advertencia_de_cocina(estado_repo.platos_en_preparacion())  # RN-16
     return {"id": pedido.id, "estado": nuevo, "advertencia": advertencia}
