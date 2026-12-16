@@ -117,3 +117,10 @@ def exigir_sin_pedidos_en_curso(pedido_ids):
 # Origen: HU-10. Solo se habilitan los confirmados. Prueba: tests/test_local.py::test_rn_09_...
 def platos_a_habilitar(deshabilitados, confirmados):
     return [i for i in deshabilitados if i in confirmados]
+
+
+# RN-15: las porciones del dia solo se registran o cambian con el local cerrado.
+# Origen: HU-12. Responde 422 "RN-15". Prueba: tests/test_porcion.py::test_rn_15_...
+def exigir_local_cerrado_para_porciones(local_abierto):
+    if local_abierto:
+        raise ApiError(422, "RN-15", "Las porciones solo se pueden cambiar con el local cerrado.")
