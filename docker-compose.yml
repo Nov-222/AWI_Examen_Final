@@ -1,29 +1,52 @@
-# Por ahora solo la base de datos. Django, Flask, React y Nginx se agregan en sus propias HU.
 services:
   db:
     image: postgres:16
     restart: unless-stopped
     env_file: .env
     volumes:
-      - pgdata:/var/lib/postgresql/data                    
-      - ./db/init:/docker-entrypoint-initdb.d:ro           
+      - pgdata:/var/lib/postgresql/data                    # los datos sobreviven a reinicios
+      - ./db/init:/docker-entrypoint-initdb.d:ro           # esquema, catalogo y permisos (solo con volumen vacio)
     ports:
-      - "5433:5432"                              
+      - "127.0.0.1:5433:5432"                              # solo desde la propia maquina (DBeaver, psql)
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      # -h 127.0.0.1 es necesario: durante la creacion inicial el servidor temporal solo escucha por socket
+      # y sin esto la base se marcaria como lista antes de terminar de crear las tablas.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 20
 
-  seed:                                                    
+  seed:                                                    # carga de volumen; no hace nada si ya hay datos
     build: ./db/seed
-    profiles: ["tools"]
+    restart: "no"
     env_file: .env
     environment:
       DB_HOST: db
     depends_on:
       db:
         condition: service_healthy
+
+  backend_django:
+    build: ./backend_django
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_HOST: db
+    depends_on:
+      db:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    expose:
+      - "8000"                                             # solo lo ve el frontend, no se publica
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend_django
+    ports:
+      - "${WEB_PORT:-5173}:80"                             # local: 5173. En AWS: WEB_PORT=80
 
 volumes:
   pgdata:
