@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useSesion } from "../../contextos/SesionContexto.jsx";
 import { useCarrito } from "../../contextos/useCarrito.js";
 import { calcularTotal, horaPropuesta, limiteAlSumar, lineas } from "../../servicios/carritoServicio.js";
 import { INTERVALO_MS, verMenuCompleto } from "../../servicios/menuServicio.js";
+import { comprar } from "../../servicios/pedidoServicio.js";
 import Aviso from "../../componentes/Aviso.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import Cantidad from "../../componentes/Cantidad.jsx";
@@ -12,10 +14,13 @@ import Pagina from "../../componentes/Pagina.jsx";
 
 export default function Carrito() {
   const { usuario, accessToken } = useSesion().sesion;
+  const navigate = useNavigate();
   const { carrito, unidades, cambiarCantidad, cambiar } = useCarrito(usuario.id);
   const [menu, setMenu] = useState(null);
   const [error, setError] = useState("");
   const [intento, setIntento] = useState(0);
+  const [enviando, setEnviando] = useState(false);
+  const [rechazo, setRechazo] = useState("");
 
   // Precios, porciones, estado del local y hora mínima se piden de nuevo cada pocos segundos.
   useEffect(() => {
@@ -43,6 +48,20 @@ export default function Carrito() {
   const minima = menu?.hora_minima_recojo;
   const hora = carrito.hora || horaPropuesta(minima);
   const maximo = menu?.max_platos_pedido;
+
+  // El servidor decide si el pedido se acepta. Si lo rechaza, el carrito queda como está (CC-4).
+  const confirmar = async () => {
+    setEnviando(true);
+    setRechazo("");
+    try {
+      const pedido = await comprar(carrito, hora, accessToken);
+      cambiar({ platos: {}, modificaciones: "", hora: "" });
+      navigate("/pedido-confirmado", { state: { pedido } });
+    } catch (e) {
+      setRechazo(e.message); // RN-01, RN-02, RN-04, RN-05, RN-13 y RN-14: 422 con el código de la regla
+      setEnviando(false);
+    }
+  };
 
   return (
     <>
@@ -108,6 +127,12 @@ export default function Carrito() {
             ) : (
               <Aviso tipo="error">Ya no queda una hora de recojo disponible para hoy.</Aviso> // RN-05
             )}
+
+            {rechazo && <Aviso tipo="error">{rechazo}</Aviso>}
+            <p className="pagina__estado">Pago con QR (simulado): al confirmar, el pedido queda pagado.</p>
+            <Boton type="button" onClick={confirmar} disabled={enviando || !hora}>
+              {enviando ? "Enviando…" : "Confirmar y pagar"}
+            </Boton>
           </>
         )}
       </Pagina>
