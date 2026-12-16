@@ -1,0 +1,15 @@
+.menu__titulo { margin: 0 0 1rem; font-size: 1.5rem; }
+.menu__filtros { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.menu__campo {
+  flex: 1 1 12rem; padding: 0.625rem; font: inherit; background: var(--color-superficie);
+  border: 1px solid var(--color-borde); border-radius: var(--radio);
+}
+.menu__lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+.menu__plato { padding: 1rem; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio); }
+.menu__plato--apagado { opacity: 0.55; }
+.menu__cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.menu__nombre { margin: 0; font-size: 1.125rem; }
+.menu__precio { font-weight: 700; white-space: nowrap; color: var(--color-acento); }
+.menu__descripcion { margin: 0.5rem 0; color: var(--color-suave); }
+.menu__estado { margin: 0; font-weight: 600; }
+.menu__paginas { display: flex; align-items: center; gap: 1rem; margin-top: 1rem; }

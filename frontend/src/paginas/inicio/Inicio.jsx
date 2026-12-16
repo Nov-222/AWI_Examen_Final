@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useSesion } from "../../contextos/SesionContexto.jsx";
 import { ROLES } from "../../configuracion/vistasPorRol.js";
 import Aviso from "../../componentes/Aviso.jsx";
@@ -18,7 +19,13 @@ export default function Inicio() {
             <h2 className="roles__titulo">{rol.titulo}</h2>
             <ul className="roles__lista">
               {rol.vistas.map((vista) => (
-                <li className="roles__vista" key={vista}>{vista}</li>
+                vista.ruta ? (
+                  <li key={vista.titulo}>
+                    <Link className="roles__vista roles__vista--enlace" to={vista.ruta}>{vista.titulo}</Link>
+                  </li>
+                ) : (
+                  <li className="roles__vista" key={vista}>{vista}</li>
+                )
               ))}
             </ul>
           </section>
@@ -27,3 +34,4 @@ export default function Inicio() {
     </>
   );
 }
+

@@ -2,3 +2,4 @@
 .roles__titulo { margin: 0 0 0.5rem; font-size: 1.125rem; }
 .roles__lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
 .roles__vista { padding: 0.75rem; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio); }
+.roles__vista--enlace { display: block; color: var(--color-acento); font-weight: 600; text-decoration: none; }
