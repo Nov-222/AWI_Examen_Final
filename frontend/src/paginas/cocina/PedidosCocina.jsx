@@ -97,7 +97,7 @@ export default function PedidosCocina() {
           </div>
         )}
 
-        {abierto && <DetallePedido id={abierto} token={accessToken} alCerrar={cerrar} />}
+        {abierto && <DetallePedido id={abierto} token={accessToken} alCerrar={cerrar} alCambiar={() => setIntento((n) => n + 1)} />}
       </main>
     </>
   );
