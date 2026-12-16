@@ -1,0 +1,7 @@
+.cuenta { margin: 0; }
+.cuenta__fila {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem;
+  padding: 0.5rem 0; border-bottom: 1px solid var(--color-borde);
+}
+.cuenta__etiqueta { color: var(--color-suave); }
+.cuenta__valor { margin: 0; overflow-wrap: anywhere; }

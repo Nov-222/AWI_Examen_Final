@@ -1,6 +1,12 @@
 .encabezado {
-  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
   padding: 0.75rem 1rem; background: var(--color-superficie); border-bottom: 1px solid var(--color-borde);
 }
-.encabezado__marca { font-weight: 700; color: var(--color-acento); }
+.encabezado__marca { font-weight: 700; color: var(--color-acento); text-decoration: none; }
+.encabezado__acciones { display: flex; align-items: center; gap: 1rem; }
 .encabezado__usuario { color: var(--color-suave); }
+.encabezado__salir {
+  font: inherit; cursor: pointer; padding: 0.4rem 0.75rem; background: transparent;
+  color: var(--color-acento); border: 1px solid var(--color-borde); border-radius: 0.5rem;
+}
+.encabezado__salir:disabled { opacity: 0.6; cursor: default; }
