@@ -512,19 +512,20 @@ Plantilla:
 - Estado: terminada
 - Rama y PR: feat/hu-05-carrito, #(pendiente)
 - Archivos creados o cambiados:
-  - frontend/src/: repositorios/carritoRepositorio.js, servicios/carritoServicio.js, contextos/useCarrito.js, componentes/Cantidad.jsx, paginas/carrito/Carrito.jsx, rutas/modulos/carritoRutas.jsx, estilos/paginas/carrito.css, estilos/componentes/cantidad.css (nuevos)
-  - Cambiados: paginas/menu/Menu.jsx, servicios/menuServicio.js (verMenuCompleto), configuracion/vistasPorRol.js, estilos/index.css, estilos/paginas/menu.css
+  - frontend/src/: repositorios/carritoRepositorio.js, servicios/carritoServicio.js, contextos/useCarrito.js, componentes/Cantidad.jsx, componentes/EstadoLocal.jsx, paginas/carrito/Carrito.jsx, rutas/modulos/carritoRutas.jsx, estilos/paginas/carrito.css, estilos/componentes/cantidad.css, estilos/componentes/estadoLocal.css (nuevos)
+  - Cambiados: paginas/menu/Menu.jsx, servicios/menuServicio.js (verMenuCompleto), configuracion/vistasPorRol.js, estilos/index.css, estilos/paginas/menu.css, estilos/base/variables.css (+`--color-exito`)
   - backend_django/api/: reglas.py, repositorios/menu_repositorio.py, servicios/menu_servicio.py (cambiados); tests/test_carrito.py (nuevo)
 - Funciones y endpoints:
   - reglas.hora_minima_recojo(); menu_servicio.hora_minima_de_hoy()
   - GET /api/menu agrega max_platos_pedido y hora_minima_recojo ("HH:MM" en La Paz o null)
-- Reglas: RN-05 (hora mínima) y RN-02 (máximo) se avisan; el rechazo de RN-01, 02, 04, 05, 13 y 14 es de HU-06
+- Reglas: RN-05 (hora mínima), RN-02 (máximo) y RN-13 (local cerrado) se avisan; el rechazo de RN-01, 02, 04, 05, 13 y 14 es de HU-06
 - Pruebas: test_carrito.py (3)
 - Decisiones o supuestos (no vienen de entrevistas):
   - El carrito se guarda en sessionStorage por usuario; se borra al cerrar sesión
   - El recojo es el mismo día
   - Modificaciones: máximo 300 caracteres
   - El botón + se bloquea al llegar a las porciones disponibles o al máximo por pedido; si la disponibilidad baja después, se avisa
+  - El estado del local (abierto o cerrado) se muestra en el menú y en el carrito con `EstadoLocal`, a partir de `local_abierto` de `GET /api/menu`; no hay endpoint nuevo. No se muestra nada hasta la primera respuesta del servidor, para no mostrar un "cerrado" falso. Reemplaza los avisos de local cerrado que había en `Menu.jsx` y `Carrito.jsx`
 
 ## 15. Al terminar cada HU
 
