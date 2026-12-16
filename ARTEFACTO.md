@@ -285,7 +285,7 @@ Si no actualiza ninguna fila, no alcanza y se rechaza con RN-14.
 
 | RN | Regla | Dónde se valida | Respuesta de la API | Prueba |
 |---|---|---|---|---|
-| RN-01 | Un pedido solo admite modificaciones al crearlo | Carrito: un solo texto (`paginas/carrito/Carrito.jsx`). Servidor: se guardan solo en `POST /api/pedidos`; ningún endpoint las cambia (`api/reglas.py`, `MAX_CARACTERES_MODIFICACIONES`) | 400 `VAL-02` si pasan de 300 caracteres | `tests/test_pedido.py::test_rn_01_las_modificaciones_se_guardan_al_crear_y_tienen_limite` |
+| RN-01 | Un pedido solo admite modificaciones al crearlo | Carrito: un solo texto (`paginas/carrito/Carrito.jsx`). Servidor: se guardan solo en `POST /api/pedidos`; ningún endpoint las cambia (`api/reglas.py`, `MAX_CARACTERES_MODIFICACIONES`) | 400 `VAL-02` si pasan de 300 caracteres; 422 `RN-01` si cocina intenta cambiarlas | `tests/test_pedido.py::test_rn_01_las_modificaciones_se_guardan_al_crear_y_tienen_limite`, `tests/test_estado.py::test_rn_01_no_se_cambian_las_modificaciones_de_un_pedido_enviado` |
 | RN-02 | El administrador define el máximo de platos por pedido | `configuracion`; se entrega en `GET /api/menu`. Rechazo: `api/reglas.py::exigir_maximo_de_platos` | `max_platos_pedido`; rechazo 422 `RN-02` | `tests/test_carrito.py::test_rn_02_el_menu_entrega_el_maximo_configurado`, `tests/test_pedido.py::test_rn_02_mas_platos_que_el_maximo_responde_422` |
 | RN-03 | Solo cocina o administrador habilitan o deshabilitan platos | | | |
 | RN-04 | Un plato deshabilitado no se puede pedir; lo ya confirmado continúa | `api/reglas.py::plato_se_puede_pedir` | En el menú: 200 con `se_puede_agregar: false`. Al comprar: 422 `RN-04` (`api/reglas.py::exigir_plato_pedible`) | `tests/test_menu.py::test_rn_04_un_plato_deshabilitado_no_se_puede_agregar`, `tests/test_pedido.py::test_rn_04_un_plato_deshabilitado_responde_422` |
@@ -293,12 +293,12 @@ Si no actualiza ninguna fila, no alcanza y se rechaza con RN-14.
 | RN-07 | No se cierra el local con pedidos `pendiente` o `en_preparacion` | | | |
 | RN-08 | Al cerrar el local, los `preparado` pasan a `no_recogido` | | | |
 | RN-09 | Al abrir el local, los platos deshabilitados siguen así hasta confirmarlo | | | |
-| RN-10 | Un `recogido` no se modifica; reembolso total pasa a `reembolsado`, parcial lo deja `recogido` | | | |
+| RN-10 | Un `recogido` no se modifica; reembolso total pasa a `reembolsado`, parcial lo deja `recogido` | `api/reglas.py::exigir_pedido_modificable` (reembolsos: pendiente, HU-19) | 422 `RN-10` | `tests/test_estado.py::test_rn_10_un_pedido_recogido_no_se_modifica` |
 | RN-11 | Solo el administrador reembolsa `preparado`, `recogido` o `no_recogido`, con motivo y monto | | | |
 | RN-13 | No se aceptan pedidos con el local cerrado | `api/reglas.py::local_acepta_pedidos` | En el menú: 200 con `local_abierto: false`. Al comprar: 422 `RN-13` (`api/reglas.py::exigir_local_abierto`) | `tests/test_menu.py::test_rn_13_con_el_local_cerrado_no_se_puede_agregar_nada`, `tests/test_pedido.py::test_rn_13_con_el_local_cerrado_responde_422` |
 | RN-14 | No se piden más porciones que las disponibles del día | `api/repositorios/pedido_repositorio.py::reservar_porciones` (UPDATE atómico) y `api/reglas.py::exigir_porciones` | 422 `RN-14`; no queda nada reservado | `tests/test_pedido.py::test_rn_14_sin_porciones_suficientes_responde_422_y_no_reserva_nada` |
 | RN-15 | Las porciones del día solo se cambian con el local cerrado | | | |
-| RN-16 | Advertencia si hay más de 6 platos en preparación, sin bloquear | | | |
+| RN-16 | Advertencia si hay más de 6 platos en preparación, sin bloquear | `api/reglas.py::advertencia_de_cocina` | 200 con `advertencia` | `tests/test_estado.py::test_rn_16_avisa_sin_bloquear_con_mas_de_6_platos` |
 
 Reglas descartadas, que no se implementan: RN-06, RN-12 y RN-17.
 
@@ -319,7 +319,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-06 | E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9 | cliente, RN-02, 04, 05, 13, 14 | (pendiente) | `POST /api/pedidos` | `backend_django/api/tests/test_pedido.py` |
 | HU-07 | Relacionada con E1: P11; E3: P2 | cliente | (pendiente) | `GET /api/mis-pedidos`, `GET /api/mis-pedidos/<id>` | `backend_django/api/tests/test_historial.py` |
 | HU-08 | E1: P3; E2: P1 y P3; E3: P1 y P2 | cocina | (pendiente) | `GET /api/cocina/pedidos`, `GET /api/cocina/pedidos/<id>` | `backend_django/api/tests/test_cocina.py` |
-| HU-09 | E2: P1, P3 y P5; E3: P1 y P2 | cocina, RN-01, 10, 16 | | | |
+| HU-09 | E2: P1, P3 y P5; E3: P1 y P2 | cocina, RN-01, 10, 16 | (pendiente) | `PATCH /api/cocina/pedidos/<id>/estado` | `backend_django/api/tests/test_estado.py` |
 | HU-10 | E1: P4 y P8; E3: P5 | cocina, RN-07, 08, 09, 13 | | | |
 | HU-11 | E2: P6 y P9 | cocina, RN-03, RN-04 | | | |
 | HU-12 | Relacionada con E1: P7; E2: P2, P6 y P8 | cocina, RN-14, RN-15 | | | |
@@ -334,7 +334,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). **Sigue:** HU-16, HU-17, HU-11, HU-12, HU-10 y HU-09.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-09 (cambiar estado): código escrito, falta probarla en Docker. **Sigue:** HU-11, HU-12, HU-10, HU-16 y HU-17.
 
 **Avisos conocidos**
 
@@ -596,6 +596,22 @@ Plantilla:
   - El tablero y el detalle abierto se vuelven a pedir cada 5 segundos (sin WebSockets), igual que el menú; así un pedido nuevo aparece sin recargar
   - El detalle se abre en un panel lateral con la tarjeta como botón; se cierra con el botón o con Escape
   - Solo lectura: avanzar el estado es de HU-09, que probablemente agregue su ruta (por ejemplo `PATCH /api/cocina/pedidos/<id>`) en `cocina_rutas.py`
+
+### HU-09: Cambiar el estado de un pedido
+- Estado: implementada; falta probarla en Docker
+- Rama y PR: feat/hu-09-estados, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_django/api/: models/auditoria.py, repositorios/estado_repositorio.py, servicios/estado_servicio.py, rutas/estado_rutas.py, tests/test_estado.py (nuevos); reglas.py, comun/errores.py y models/__init__.py (solo añadidos)
+  - frontend/src/: repositorios/estadoRepositorio.js, servicios/estadoServicio.js, configuracion/avancesCocina.js (nuevos); paginas/cocina/DetallePedido.jsx (botón para avanzar) y PedidosCocina.jsx (recarga el tablero tras el cambio)
+- Funciones y endpoints:
+  - estado_servicio.cambiar_estado(): bloquea el pedido, valida, guarda y audita en una transacción
+  - PATCH /api/cocina/pedidos/<id>/estado: rol cocina; {estado}; 200 con id, estado, advertencia; 400 VAL-02; 401; 403 AUTH-06; 404 PED-03; 422 RN-01, RN-10 o PED-04
+- Reglas implementadas: RN-01, RN-10, RN-16 en api/reglas.py
+- Pruebas: test_estado.py (7)
+- Decisiones o supuestos (no vienen de entrevistas):
+  - Se avanza un paso a la vez: pendiente, en_preparacion, preparado, recogido
+  - RN-16 cuenta los platos (unidades) de todos los pedidos en preparación antes de sumar el nuevo
+  - Al pasar a recogido se guarda hora_salida
 
 ## 15. Al terminar cada HU
 
