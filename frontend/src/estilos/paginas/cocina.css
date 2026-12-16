@@ -1,0 +1,49 @@
+.cocina { width: 100%; max-width: 90rem; margin: 0 auto; padding: 1rem; }
+.cocina__titulo { margin: 0 0 0.75rem; font-size: 1.5rem; }
+
+/* Tablero fijo: cuatro columnas en una fila y de altura fija. La pagina no crece: cada lista se desplaza por dentro.
+   En pantallas angostas las columnas conservan su ancho y el tablero se desplaza hacia los lados. */
+.cocina__tablero {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem;
+  height: calc(100dvh - 13rem); min-height: 20rem;
+}
+.cocina__columna {
+  display: flex; flex-direction: column; min-height: 0; padding: 0.75rem;
+  background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: var(--radio);
+}
+.cocina__columna-titulo { flex: none; margin: 0 0 0.5rem; font-size: 1.125rem; }
+.cocina__columna-titulo span { color: var(--color-suave); font-weight: 400; }
+.cocina__nota, .cocina__vacio { flex: none; margin: 0.25rem 0 0.5rem; color: var(--color-suave); font-size: 0.875rem; }
+.cocina__lista { flex: 1; min-height: 0; margin: 0; padding: 0 0.25rem 0 0; list-style: none; display: grid; align-content: start; gap: 0.5rem; overflow-y: auto; }
+@media (max-width: 56rem) {
+  .cocina__tablero { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 16rem; overflow-x: auto; }
+}
+.cocina__tarjeta {
+  display: grid; gap: 0.25rem; width: 100%; padding: 0.75rem; font: inherit; text-align: left; cursor: pointer;
+  background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio);
+}
+.cocina__tarjeta:hover { border-color: var(--color-acento); }
+.cocina__tarjeta--modificada { border-left: 0.375rem solid var(--color-acento); }
+.cocina__numero { font-weight: 700; }
+.cocina__cliente { font-weight: 600; }
+.cocina__dato { margin: 0.25rem 0; color: var(--color-suave); }
+.cocina__etiqueta {
+  justify-self: start; padding: 0.125rem 0.5rem; font-size: 0.8125rem; font-weight: 700;
+  color: var(--color-superficie); background: var(--color-acento); border-radius: 999px;
+}
+
+.cocina__detalle {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 10; width: min(28rem, 100%); padding: 1rem; overflow-y: auto;
+  background: var(--color-superficie); border-left: 1px solid var(--color-borde); box-shadow: -0.5rem 0 1.5rem rgba(0, 0, 0, 0.15);
+}
+.cocina__detalle-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.cocina__detalle-titulo { margin: 0; font-size: 1.25rem; }
+.cocina__estado { display: inline-block; margin: 0 0 0.75rem; padding: 0.125rem 0.75rem; font-weight: 700; color: var(--color-suave); border: 1px solid currentColor; border-radius: 999px; }
+.cocina__estado--pendiente { color: var(--color-info); }
+.cocina__estado--en_preparacion { color: var(--color-acento); }
+.cocina__estado--preparado { color: var(--color-exito); }
+.cocina__estado--no_recogido { color: var(--color-error); }
+.cocina__platos { margin: 0.75rem 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; }
+.cocina__plato { display: flex; justify-content: space-between; gap: 1rem; }
+.cocina__modificaciones { margin: 0.75rem 0; padding: 0.75rem; background: var(--color-fondo); border-left: 0.375rem solid var(--color-acento); border-radius: var(--radio); }
+.cocina__total { margin: 0.5rem 0 0; font-size: 1.125rem; font-weight: 700; text-align: right; }
