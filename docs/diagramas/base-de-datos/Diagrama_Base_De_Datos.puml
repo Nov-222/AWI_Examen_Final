@@ -1,105 +1,129 @@
 @startuml
 hide circle
 skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 60
 
 entity usuario {
-  * id : int <<PK>>
+  * id : bigint <<PK>>
   --
-  nombre : string
-  apellido_paterno : string
-  apellido_materno : string [0..1]
-  email : string <<UK>>
-  telefono : string
-  nit : string [0..1]
-  password_hash : string [0..1]
-  es_habitual : boolean
-  activo : boolean
+  * nombre : varchar(60)
+  * apellido_paterno : varchar(60)
+  apellido_materno : varchar(60)
+  * email : varchar(120) <<UK>>
+  * telefono : varchar(20)
+  nit : varchar(20)
+  password_hash : varchar(255)
+  * es_habitual : boolean
+  * activo : boolean
 }
 
 entity rol {
-  * id : int <<PK>>
+  * id : smallint <<PK>>
   --
-  nombre : string <<UK>>
+  * nombre : varchar(30) <<UK>>
 }
 
 entity usuario_rol {
-  * usuario_id : int <<PK, FK>>
-  * rol_id : int <<PK, FK>>
+  * usuario_id : bigint <<PK, FK>>
+  * rol_id : smallint <<PK, FK>>
 }
 
 entity identidad {
-  * id : int <<PK>>
+  * id : bigint <<PK>>
   --
-  usuario_id : int <<FK>>
-  proveedor : string
-  id_proveedor : string
+  * usuario_id : bigint <<FK>>
+  * proveedor : varchar(20) <<UK1>>
+  * id_proveedor : varchar(100) <<UK1>>
+}
+
+entity token_refresco {
+  * jti : varchar(36) <<PK>>
+  --
+  * usuario_id : bigint <<FK>>
+  * expira_en : timestamptz
+  * revocado : boolean
+}
+
+entity codigo_oauth {
+  * codigo_hash : char(64) <<PK>>
+  --
+  * usuario_id : bigint <<FK>>
+  * expira_en : timestamptz
 }
 
 entity plato {
-  * id : int <<PK>>
+  * id : smallint <<PK>>
   --
-  nombre : string
-  descripcion : string
-  precio : decimal
-  habilitado : boolean
+  * nombre : varchar(80) <<UK>>
+  descripcion : text
+  * precio : numeric(10,2)
+  * habilitado : boolean
 }
 
 entity disponibilidad_diaria {
-  * id : int <<PK>>
+  * id : bigint <<PK>>
   --
-  plato_id : int <<FK>>
-  fecha : date
-  porciones_totales : int
-  porciones_reservadas : int
+  * plato_id : smallint <<FK, UK2>>
+  * fecha : date <<UK2>>
+  * porciones_totales : integer
+  * porciones_reservadas : integer
 }
 
 entity pedido {
-  * id : int <<PK>>
+  * id : bigint <<PK>>
   --
-  cliente_id : int <<FK>>
-  estado : string
-  creado_en : datetime
-  hora_recojo : datetime
-  hora_salida : datetime [0..1]
-  modificaciones : string [0..1]
-  metodo_pago : string
-  pagado : boolean
+  * cliente_id : bigint <<FK>>
+  * estado : varchar(20)
+  * creado_en : timestamptz
+  * hora_recojo : timestamptz
+  hora_salida : timestamptz
+  modificaciones : text
+  * metodo_pago : varchar(20)
+  * pagado : boolean
 }
 
 entity detalle_pedido {
-  * id : int <<PK>>
+  * id : bigint <<PK>>
   --
-  pedido_id : int <<FK>>
-  plato_id : int <<FK>>
-  cantidad : int
-  precio_unitario : decimal
+  * pedido_id : bigint <<FK>>
+  * plato_id : smallint <<FK>>
+  * cantidad : integer
+  * precio_unitario : numeric(10,2)
 }
 
 entity auditoria {
-  * id : int <<PK>>
+  * id : bigint <<PK>>
   --
-  usuario_id : int <<FK>>
-  pedido_id : int <<FK>> [0..1]
-  accion : string
-  motivo : string [0..1]
-  monto : decimal [0..1]
-  fecha : datetime
+  * usuario_id : bigint <<FK>>
+  pedido_id : bigint <<FK>>
+  * accion : varchar(30)
+  motivo : text
+  monto : numeric(10,2)
+  * fecha : timestamptz
 }
 
 entity configuracion {
   * id : int <<PK>>
   --
-  local_abierto : boolean
-  max_platos_pedido : int
+  * local_abierto : boolean
+  * max_platos_pedido : int
 }
 
 usuario ||--o{ usuario_rol
 rol ||--o{ usuario_rol
 usuario ||--o{ identidad
+usuario ||--o{ token_refresco
+usuario ||--o{ codigo_oauth
 usuario ||--o{ pedido
 pedido ||--|{ detalle_pedido
 plato ||--o{ detalle_pedido
 plato ||--o{ disponibilidad_diaria
 usuario ||--o{ auditoria
 pedido |o--o{ auditoria
+
+legend right
+  * = obligatorio
+  UK1, UK2 = valores únicos en conjunto
+endlegend
 @enduml
