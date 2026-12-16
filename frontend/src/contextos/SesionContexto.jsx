@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import * as loginServicio from "../servicios/loginServicio.js";
+import * as cuentaServicio from "../servicios/cuentaServicio.js";
 
 const Contexto = createContext(null);
 export const useSesion = () => useContext(Contexto);
@@ -36,5 +37,12 @@ export function SesionProvider({ children }) {
   const ingresar = async (email, password) => setSesion(await loginServicio.ingresarConClave(email, password));
   const canjearCodigo = async (codigo) => setSesion(await loginServicio.ingresarConCodigo(codigo));
 
-  return <Contexto.Provider value={{ sesion, cargando, ingresar, canjearCodigo }}>{children}</Contexto.Provider>;
+  const registrar = async (datos) => setSesion(await cuentaServicio.registrarse(datos));
+  const actualizarUsuario = (usuario) => setSesion((actual) => ({ ...actual, usuario }));
+
+  return (
+    <Contexto.Provider value={{ sesion, cargando, ingresar, canjearCodigo, registrar, actualizarUsuario }}>
+      {children}
+     </Contexto.Provider>
+  );
 }

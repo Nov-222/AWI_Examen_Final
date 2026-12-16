@@ -3,21 +3,11 @@ from django.conf import settings
 from django.contrib.auth.hashers import check_password, make_password
 
 from ..comun import errores, tokens
+from ..comun.perfil import datos_usuario
 from ..repositorios import login_repositorio as login_repo, usuario_repositorio as usuario_repo
 
 # Hash de relleno: se verifica igual cuando el correo no existe, para que no se note la diferencia.
 _HASH_RELLENO = make_password("relleno-sin-uso")
-
-
-def _datos_usuario(usuario, roles):
-    return {
-        "id": usuario.id,
-        "nombre": usuario.nombre,
-        "email": usuario.email,
-        "roles": roles,
-        # Quien entra por Google o GitHub sin telefono debe completarlo antes de usar el sistema (HU-02).
-        "perfil_completo": bool(usuario.telefono),
-    }
 
 
 def _respuesta_acceso(usuario, roles):
@@ -25,7 +15,7 @@ def _respuesta_acceso(usuario, roles):
         "access_token": tokens.crear_acceso(usuario.id, usuario.email, roles),
         "token_type": "Bearer",
         "expires_in": settings.JWT_EXPIRES_MINUTES * 60,
-        "usuario": _datos_usuario(usuario, roles),
+        "usuario": datos_usuario(usuario, roles),
     }
 
 
