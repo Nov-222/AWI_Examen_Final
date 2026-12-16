@@ -243,6 +243,70 @@ El detalle está en el [diagrama de componentes](docs/diagramas/diagramas-compon
 | Django | PostgreSQL | Lectura y escritura |
 | Flask | PostgreSQL | Solo lectura |
 
+### Contrato de la API
+
+Todos los endpoints cuelgan de `/api`, en el mismo origen que React, y reciben y devuelven JSON.
+Las rutas con rol exigen `Authorization: Bearer <access_token>`. Los errores tienen la forma
+`{"code": "...", "description": "..."}`. El detalle completo, con ejemplos, está en el
+[contrato de la API](docs/api/Contrato_API.md).
+
+**Códigos comunes**, que no se repiten en las tablas: 400 `VAL-01` (el cuerpo no es un JSON
+válido), 401 `AUTH-05` (sin sesión o vencida), 403 `AUTH-06` (rol sin permiso) y 405 `HTTP-405`
+(método no permitido).
+
+En las tablas, `sesión` es `{access_token, token_type, expires_in, refresh_token, usuario}`;
+`lista` es `{results, count, page, page_size}`; y `?` marca un dato opcional.
+
+#### Acceso y cuenta (Django)
+
+| Endpoint | Acceso | Entrada | Salida correcta | Errores propios |
+|---|---|---|---|---|
+| `POST /api/auth/login` | Público | `email`, `password` | 200 sesión | 400 `VAL-02`; 401 `AUTH-01` |
+| `POST /api/auth/refresh` | Token de refresco | `refresh_token` | 200 sesión sin `refresh_token` | 400 `VAL-02`; 401 `AUTH-02` |
+| `POST /api/auth/canjear-codigo` | Código de un solo uso | `codigo` | 200 sesión | 400 `VAL-02`; 401 `AUTH-03` |
+| `GET /api/auth/oauth/<proveedor>/login` | Público | `google` o `github` | 302 al proveedor | 404 `HTTP-404` |
+| `GET /api/auth/oauth/<proveedor>/callback` | Proveedor | `code`, `state` | 302 a React con `codigo` | 302 con `error=AUTH-04` o `AUTH-01`; 404 `HTTP-404` |
+| `POST /api/auth/registro` | Público | `nombre`, `apellido_paterno`, `apellido_materno?`, `email`, `telefono`, `nit?`, `password` | 201 sesión | 400 `VAL-02`; 409 `REG-01` |
+| `PATCH /api/cuenta/perfil` | cliente | `telefono`, `apellido_paterno?` | 200 `{usuario}` | 400 `VAL-02` |
+| `GET /api/cuenta` | Cualquier rol | Ninguna | 200 `{usuario}` | Solo los comunes |
+| `POST /api/auth/logout` | Token de refresco | `refresh_token` | 200 `{}` | 400 `VAL-02`; 401 `AUTH-02` |
+
+#### Cliente (Django)
+
+Exigen rol `cliente` y perfil completo (403 `PERFIL-01`).
+
+| Endpoint | Entrada | Salida correcta | Errores propios |
+|---|---|---|---|
+| `GET /api/menu` | `nombre?`, `ordering?`, `page?`, `page_size?` | 200 lista de platos con `local_abierto`, `fecha`, `max_platos_pedido`, `hora_minima_recojo` | 400 `VAL-02` |
+| `POST /api/pedidos` | `platos [{plato_id, cantidad}]`, `modificaciones?`, `hora_recojo` | 201 `{id, estado, pagado, hora_recojo, modificaciones, total, platos}` | 400 `VAL-02`; 404 `PED-01`; 422 `RN-13`, `RN-04`, `RN-02`, `RN-05`, `RN-14` |
+| `GET /api/mis-pedidos` | `estado?`, `ordering?`, `page?`, `page_size?` | 200 lista de pedidos | 400 `VAL-02` |
+| `GET /api/mis-pedidos/<id>` | Id del pedido | 200 pedido con sus platos | 403 `PED-02`; 404 `PED-03` |
+
+#### Cocina (Django)
+
+| Endpoint | Rol | Entrada | Salida correcta | Errores propios |
+|---|---|---|---|---|
+| `GET /api/cocina/pedidos` | cocina | Ninguna | 200 `{fecha, local_abierto, columnas}` | Solo los comunes |
+| `GET /api/cocina/pedidos/<id>` | cocina | Id del pedido | 200 detalle con `cliente` y `platos` | 404 `PED-03` |
+| `PATCH /api/cocina/pedidos/<id>/estado` | cocina | `estado` | 200 `{id, estado, advertencia}` | 400 `VAL-02`; 404 `PED-03`; 422 `RN-01`, `RN-10`, `PED-04` |
+| `GET /api/cocina/local` | cocina | Ninguna | 200 `{local_abierto, platos_deshabilitados, sin_terminar, preparados}` | Solo los comunes |
+| `POST /api/cocina/local/abrir` | cocina | `habilitar?` (ids de platos) | 200 `{local_abierto, habilitados}` | 400 `VAL-02`; 422 `LOC-01` |
+| `POST /api/cocina/local/cerrar` | cocina | Ninguna | 200 `{local_abierto, no_recogidos}` | 422 `LOC-02`, `RN-07` |
+| `GET /api/cocina/platos` | cocina, administrador | `nombre?`, `habilitado?`, `page?`, `page_size?` | 200 lista de platos | 400 `VAL-02` |
+| `PATCH /api/cocina/platos/<id>` | cocina, administrador | `habilitado` | 200 plato | 400 `VAL-02`; 404 `PLATO-01` |
+| `GET /api/cocina/porciones` | cocina, administrador | `nombre?`, `page?`, `page_size?` | 200 lista con `fecha` y `local_abierto` | 400 `VAL-02` |
+| `PATCH /api/cocina/porciones/<plato_id>` | cocina, administrador | `porciones_totales` | 200 porciones del plato | 400 `VAL-02`; 404 `PLATO-01`; 422 `RN-15`, `POR-01` |
+
+#### Finanzas y métricas (Flask)
+
+| Endpoint | Rol | Entrada | Salida correcta | Errores propios |
+|---|---|---|---|---|
+| `GET /api/finanzas/pedidos` | finanzas, administrador | `fecha?` o `desde?` y `hasta?`; `estado?`, `ordering?`, `page?`, `page_size?` | 200 lista de `{id, creado_en, cliente, estado, total}` | 400 `VAL-02`; 500 `HTTP-500` |
+| `GET /api/finanzas/metricas` | administrador | `fecha?` o `desde?` y `hasta?` | 200 `{ingresos, total_platos_vendidos, plato_mas_vendido, plato_menos_vendido, platos}` | 400 `VAL-02`; 500 `HTTP-500` |
+
+En Django, una ruta inexistente o un error inesperado responden con la página estándar de Django
+y no con el formato JSON.
+
 ### Autenticación
 
 ![Flujo de autenticación](docs/diagramas/flujo-autenticacion/Diagrama_De_Autenticacion.png)
@@ -435,7 +499,7 @@ implementado. El detalle está en el
 - [Reglas de negocio](REGLAS.md): origen, validación, respuesta de la API y prueba de cada regla
 - [Máquinas de estados](docs/diagramas/maquina-estados/Maquina_de_Estados.md)
 - [Historias de usuario](docs/historias/HISTORIAS.md)
-- Tabla de trazabilidad: [sección 15](#15-estado-de-implementación-y-trazabilidad-por-historias-de-usuario) de este informe (el documento `docs/TRAZABILIDAD.md` está pendiente)
+- [Trazabilidad](docs/TRAZABILIDAD.md), resumida en la [sección 15](#15-estado-de-implementación-y-trazabilidad-por-historias-de-usuario)
 
 **Entrevistas**
 - [Personas entrevistadas](docs/entrevistas/encuestados.md)
@@ -453,7 +517,7 @@ implementado. El detalle está en el
 - [Flujo de autenticación](docs/diagramas/flujo-autenticacion/Diagrama_De_Autenticacion.md)
 - [Diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md)
 - [Modelo de datos](docs/diagramas/base-de-datos/Base_de_Datos.md)
-- Contrato de la API (`docs/API.md`, pendiente)
+- [Contrato de la API](docs/api/Contrato_API.md), resumido en la [sección 9](#9-arquitectura)
 
 **Gestión**
 - [Tablero de GitHub Projects](https://github.com)
@@ -461,25 +525,27 @@ implementado. El detalle está en el
 
 ## 15. Estado de implementación y trazabilidad por historias de usuario
 
-La siguiente matriz resume las historias de usuario desarrolladas a plenitud, su origen en las entrevistas, las reglas de negocio o roles involucrados, los endpoints expuestos y sus pruebas automáticas asociadas:
+La tabla conecta, para cada historia implementada, la entrevista de origen, sus reglas o rol,
+su issue, su Pull Request, los endpoints y las pruebas. Las historias pendientes y la relación
+de cada regla con sus historias están en [Trazabilidad](docs/TRAZABILIDAD.md).
 
-| HU | Título | Origen en entrevistas | Rol / Reglas | Endpoints principales | Pruebas automáticas |
-|---|---|---|---|---|---|
-| HU-00 | Base de datos, volumen y Docker | Relacionada con E1: P7, P8, P9, P12, P13 y P14; E2: P2 y P8; E3: P3 y P7 | Todos los roles (esquema SQL, permisos y seed) | Infraestructura y carga inicial | `db/seed/seed.py` (verificación de coherencia) |
-| HU-01 | Ingresar al sistema | Relacionada con E1: P11; E3: P2 | Todos los roles | `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/canjear-codigo`, `GET /api/auth/oauth/<proveedor>/login`, `GET /api/auth/oauth/<proveedor>/callback` | `test_login.py`, `test_oauth.py`, `test_refresco.py`, `test_tokens.py` |
-| HU-02 | Registrarse como cliente | Relacionada con E1: P2 y P11; E3: P2 y P10 | Cliente | `POST /api/auth/registro`, `PATCH /api/cuenta/perfil` | `test_registro.py`, `test_perfil.py` |
-| HU-03 | Ver mi cuenta y cerrar sesión | Relacionada con E3: P2 y P10 | Todos los roles | `GET /api/cuenta`, `POST /api/auth/logout` | `test_sesion.py` |
-| HU-04 | Ver el menú | E1: P2, P4 y P11; E2: P6 y P9 | Cliente (`RN-04`, `RN-13`) | `GET /api/menu` | `test_menu.py` |
-| HU-05 | Armar el carrito | E1: P2; E2: P7; E3: P8 | Cliente (`RN-01`, `RN-05`, avisos `RN-02`, `RN-13`) | `GET /api/menu` (parámetros de configuración) | `test_carrito.py` |
-| HU-06 | Finalizar la compra | E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9; rel. E1: P12 | Cliente (`RN-01`, `RN-02`, `RN-04`, `RN-05`, `RN-13`, `RN-14`) | `POST /api/pedidos` | `test_pedido.py` |
-| HU-07 | Ver mi historial de compras | Relacionada con E1: P11; E3: P2 | Cliente (propiedad de recurso) | `GET /api/mis-pedidos`, `GET /api/mis-pedidos/<id>` | `test_historial.py` (Django) |
-| HU-08 | Ver los pedidos en cocina | E1: P3; E2: P1 y P3; E3: P1 y P2 | Cocina | `GET /api/cocina/pedidos`, `GET /api/cocina/pedidos/<id>` | `test_cocina.py` |
-| HU-09 | Cambiar el estado de un pedido | E2: P1, P3 y P5; E3: P1 y P2 | Cocina (`RN-01`, `RN-10`, `RN-16`) | `PATCH /api/cocina/pedidos/<id>/estado` | `test_estado.py` |
-| HU-10 | Abrir y cerrar el local | E1: P4 y P8; E3: P5; rel. E2: P9 | Cocina (`RN-07`, `RN-08`, `RN-09`, `RN-13`) | `GET /api/cocina/local`, `POST /api/cocina/local/abrir`, `POST /api/cocina/local/cerrar` | `test_local.py` |
-| HU-11 | Habilitar y deshabilitar platos | E2: P6 y P9 | Cocina (`RN-03`, `RN-04`) | `GET /api/cocina/platos`, `PATCH /api/cocina/platos/<id>` | `test_plato.py` |
-| HU-12 | Registrar las porciones del día | Relacionada con E1: P7; E2: P2, P6 y P8 | Cocina (`RN-14`, `RN-15`) | `GET /api/cocina/porciones`, `PATCH /api/cocina/porciones/<plato_id>` | `test_porcion.py` |
-| HU-13 | Ver el historial general | Relacionada con E1: P8 y P13 | Finanzas (solo lectura en Flask) | `GET /api/finanzas/pedidos` | `backend_flask/tests/test_historial.py` |
-| HU-18 | Ver las métricas | E1: P13 | Administrador (solo lectura en Flask) | `GET /api/finanzas/metricas` | `backend_flask/tests/test_metricas.py` |
+| Entrevista | Historia | Rol / Reglas | Issue | Pull Request | Endpoints | Pruebas |
+|---|---|---|---|---|---|---|
+| Relacionada con E1: P7, P8, P9, P12, P13 y P14; E2: P2 y P8; E3: P3 y P7 | HU-00: Base de datos, volumen y Docker | Todos los roles (esquema SQL, permisos y seed) | Sin issue identificado | [#40](https://github.com/Nov-222/AWI_Examen_Final/pull/40) (rama `base-de-datos`) | Infraestructura y carga inicial | `db/seed/seed.py` (verificación de coherencia) |
+| Relacionada con E1: P11; E3: P2 | HU-01: Ingresar al sistema | Todos los roles | [#23](https://github.com/Nov-222/AWI_Examen_Final/issues/23) | [#41](https://github.com/Nov-222/AWI_Examen_Final/pull/41) | `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/canjear-codigo`, `GET /api/auth/oauth/<proveedor>/login`, `GET /api/auth/oauth/<proveedor>/callback` | `test_login.py`, `test_oauth.py`, `test_refresco.py`, `test_tokens.py` |
+| Relacionada con E1: P2 y P11; E3: P2 y P10 | HU-02: Registrarse como cliente | Cliente | [#24](https://github.com/Nov-222/AWI_Examen_Final/issues/24) | [#42](https://github.com/Nov-222/AWI_Examen_Final/pull/42) | `POST /api/auth/registro`, `PATCH /api/cuenta/perfil` | `test_registro.py`, `test_perfil.py` |
+| Relacionada con E3: P2 y P10 | HU-03: Ver mi cuenta y cerrar sesión | Todos los roles | [#25](https://github.com/Nov-222/AWI_Examen_Final/issues/25) | [#43](https://github.com/Nov-222/AWI_Examen_Final/pull/43) | `GET /api/cuenta`, `POST /api/auth/logout` | `test_sesion.py` |
+| E1: P2, P4 y P11; E2: P6 y P9 | HU-04: Ver el menú | Cliente (`RN-04`, `RN-13`) | [#26](https://github.com/Nov-222/AWI_Examen_Final/issues/26) | [#44](https://github.com/Nov-222/AWI_Examen_Final/pull/44) | `GET /api/menu` | `test_menu.py` |
+| E1: P2; E2: P7; E3: P8 | HU-05: Armar el carrito | Cliente (`RN-01`, `RN-05`, avisos `RN-02`, `RN-13`) | [#27](https://github.com/Nov-222/AWI_Examen_Final/issues/27) | [#45](https://github.com/Nov-222/AWI_Examen_Final/pull/45) | `GET /api/menu` (parámetros de configuración) | `test_carrito.py` |
+| E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9; rel. E1: P12 | HU-06: Finalizar la compra | Cliente (`RN-01`, `RN-02`, `RN-04`, `RN-05`, `RN-13`, `RN-14`) | [#28](https://github.com/Nov-222/AWI_Examen_Final/issues/28) | [#46](https://github.com/Nov-222/AWI_Examen_Final/pull/46) | `POST /api/pedidos` | `test_pedido.py` |
+| Relacionada con E1: P11; E3: P2 | HU-07: Ver mi historial de compras | Cliente (propiedad de recurso) | [#29](https://github.com/Nov-222/AWI_Examen_Final/issues/29) | [#47](https://github.com/Nov-222/AWI_Examen_Final/pull/47) | `GET /api/mis-pedidos`, `GET /api/mis-pedidos/<id>` | `test_historial.py` (Django) |
+| E1: P3; E2: P1 y P3; E3: P1 y P2 | HU-08: Ver los pedidos en cocina | Cocina | [#30](https://github.com/Nov-222/AWI_Examen_Final/issues/30) | [#48](https://github.com/Nov-222/AWI_Examen_Final/pull/48) | `GET /api/cocina/pedidos`, `GET /api/cocina/pedidos/<id>` | `test_cocina.py` |
+| E2: P1, P3 y P5; E3: P1 y P2 | HU-09: Cambiar el estado de un pedido | Cocina (`RN-01`, `RN-10`, `RN-16`) | [#31](https://github.com/Nov-222/AWI_Examen_Final/issues/31) | [#54](https://github.com/Nov-222/AWI_Examen_Final/pull/54) | `PATCH /api/cocina/pedidos/<id>/estado` | `test_estado.py` |
+| E1: P4 y P8; E3: P5; rel. E2: P9 | HU-10: Abrir y cerrar el local | Cocina (`RN-07`, `RN-08`, `RN-09`, `RN-13`) | [#32](https://github.com/Nov-222/AWI_Examen_Final/issues/32) | [#55](https://github.com/Nov-222/AWI_Examen_Final/pull/55) | `GET /api/cocina/local`, `POST /api/cocina/local/abrir`, `POST /api/cocina/local/cerrar` | `test_local.py` |
+| E2: P6 y P9 | HU-11: Habilitar y deshabilitar platos | Cocina (`RN-03`, `RN-04`) | [#33](https://github.com/Nov-222/AWI_Examen_Final/issues/33) | [#56](https://github.com/Nov-222/AWI_Examen_Final/pull/56) | `GET /api/cocina/platos`, `PATCH /api/cocina/platos/<id>` | `test_plato.py` |
+| Relacionada con E1: P7; E2: P2, P6 y P8 | HU-12: Registrar las porciones del día | Cocina (`RN-14`, `RN-15`) | [#34](https://github.com/Nov-222/AWI_Examen_Final/issues/34) | [#57](https://github.com/Nov-222/AWI_Examen_Final/pull/57) | `GET /api/cocina/porciones`, `PATCH /api/cocina/porciones/<plato_id>` | `test_porcion.py` |
+| Relacionada con E1: P8 y P13 | HU-13: Ver el historial general | Finanzas (solo lectura en Flask) | [#35](https://github.com/Nov-222/AWI_Examen_Final/issues/35) | [#58](https://github.com/Nov-222/AWI_Examen_Final/pull/58) | `GET /api/finanzas/pedidos` | `backend_flask/tests/test_historial.py` |
+| E1: P13 | HU-18: Ver las métricas | Administrador (solo lectura en Flask) | [#49](https://github.com/Nov-222/AWI_Examen_Final/issues/49) | [#59](https://github.com/Nov-222/AWI_Examen_Final/pull/59) | `GET /api/finanzas/metricas` | `backend_flask/tests/test_metricas.py` |
 
 ## 16. Informe de lo que salió mal
 
@@ -493,5 +559,5 @@ El detalle completo (qué pasó, por qué pasó, cómo se solucionó y qué se h
 | 3 | **Uso excesivo de los archivos de contexto (Artefactos).** Se invirtió demasiado tiempo en escribir y mantener `ARTEFACTO.md`, `ARTEFACTO_2.md` y `PENDIENTES.md` | Menos tiempo para las historias; documentación de apoyo que quedó atrasada respecto del código |
 
 Además, la revisión final del repositorio encontró cifras y descripciones desactualizadas, y
-faltan el README, el contrato de la API y la tabla de trazabilidad como documento propio. Todo
+falta el README. Todo
 está en el informe de lo que salió mal.
