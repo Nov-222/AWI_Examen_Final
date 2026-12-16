@@ -141,7 +141,7 @@ frontend/
 - **Una prueba automática por regla**, llamada `test_rn_XX_<descripcion>`.
 - **Estados siempre en minúscula** y con guion bajo en la base de datos y en la API: `pendiente`, `en_preparacion`, `preparado`, `recogido`, `no_recogido`, `reembolsado`. El texto que ve el usuario lleva mayúscula inicial y espacios ("En preparación"). Estados del local: `abierto` y `cerrado`.
 - **Roles en minúscula** en la base de datos y en el token.
-- **Errores en JSON:** `{"code": "RN-05", "description": "texto claro"}`. Códigos de acceso: `AUTH-01` a `AUTH-06`; de registro: `REG-01`; de perfil: `PERFIL-01`; de formato: `VAL-01` y `VAL-02`; de pedidos: `PED-01` (plato inexistente, 404), `PED-02` (pedido de otro cliente, 403) y `PED-03` (pedido inexistente, 404); de platos: `PLATO-01` (plato inexistente, 404).
+- **Errores en JSON:** `{"code": "RN-05", "description": "texto claro"}`. Códigos de acceso: `AUTH-01` a `AUTH-06`; de registro: `REG-01`; de perfil: `PERFIL-01`; de formato: `VAL-01` y `VAL-02`; de pedidos: `PED-01` (plato inexistente, 404), `PED-02` (pedido de otro cliente, 403) y `PED-03` (pedido inexistente, 404); de platos: `PLATO-01` (plato inexistente, 404); de porciones: `POR-01` (menos que las reservadas, 422).
 - **Códigos HTTP:** 401 sin token válido; 403 sin permiso por rol o por propiedad; 404 si no existe; **422 cuando se viola una regla de negocio o una transición**, con el código de la regla en `code`.
 - **Listas:** parámetros `page`, `page_size`, `ordering` y los filtros de cada vista. Respuesta con `results`, `count`, `page` y `page_size`.
 - **Nombres:** archivos de Python en snake_case; de JavaScript en camelCase y componentes en PascalCase. Estilos con BEM, un bloque por archivo, sin estilos dentro de los componentes.
@@ -297,7 +297,7 @@ Si no actualiza ninguna fila, no alcanza y se rechaza con RN-14.
 | RN-11 | Solo el administrador reembolsa `preparado`, `recogido` o `no_recogido`, con motivo y monto | | | |
 | RN-13 | No se aceptan pedidos con el local cerrado | `api/reglas.py::local_acepta_pedidos` | En el menú: 200 con `local_abierto: false`. Al comprar: 422 `RN-13` (`api/reglas.py::exigir_local_abierto`) | `tests/test_menu.py::test_rn_13_con_el_local_cerrado_no_se_puede_agregar_nada`, `tests/test_pedido.py::test_rn_13_con_el_local_cerrado_responde_422` |
 | RN-14 | No se piden más porciones que las disponibles del día | `api/repositorios/pedido_repositorio.py::reservar_porciones` (UPDATE atómico) y `api/reglas.py::exigir_porciones` | 422 `RN-14`; no queda nada reservado | `tests/test_pedido.py::test_rn_14_sin_porciones_suficientes_responde_422_y_no_reserva_nada` |
-| RN-15 | Las porciones del día solo se cambian con el local cerrado | | | |
+| RN-15 | Las porciones del día solo se cambian con el local cerrado | `api/reglas.py::exigir_local_cerrado_para_porciones` | 422 `RN-15` | `tests/test_porcion.py::test_rn_15_con_el_local_abierto_responde_422` |
 | RN-16 | Advertencia si hay más de 6 platos en preparación, sin bloquear | `api/reglas.py::advertencia_de_cocina` | 200 con `advertencia` | `tests/test_estado.py::test_rn_16_avisa_sin_bloquear_cuando_se_pasa_de_6_platos` |
 
 Reglas descartadas, que no se implementan: RN-06, RN-12 y RN-17.
@@ -322,7 +322,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-09 | E2: P1, P3 y P5; E3: P1 y P2 | cocina, RN-01, 10, 16 | (pendiente) | `PATCH /api/cocina/pedidos/<id>/estado` | `backend_django/api/tests/test_estado.py` |
 | HU-10 | E1: P4 y P8; E3: P5 | cocina, RN-07, 08, 09, 13 | (pendiente) | `GET /api/cocina/local`, `POST /api/cocina/local/abrir`, `POST /api/cocina/local/cerrar` | `backend_django/api/tests/test_local.py` |
 | HU-11 | E2: P6 y P9 | cocina, RN-03, RN-04 | (pendiente) | `GET /api/cocina/platos`, `PATCH /api/cocina/platos/<id>` | `backend_django/api/tests/test_plato.py` |
-| HU-12 | Relacionada con E1: P7; E2: P2, P6 y P8 | cocina, RN-14, RN-15 | | | |
+| HU-12 | Relacionada con E1: P7; E2: P2, P6 y P8 | cocina, RN-14, RN-15 | (pendiente) | `GET /api/cocina/porciones`, `PATCH /api/cocina/porciones/<id>` | `backend_django/api/tests/test_porcion.py` |
 | HU-13 | Relacionada con E1: P8 y P13 | finanzas | | | |
 | HU-14 | E1: P8 y P13 | finanzas | | | |
 | HU-15 | Relacionada con E1: P2, P8 y P9 | administrador | | | |
@@ -334,7 +334,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-09 (cambiar estado): código escrito, falta probarla en Docker. HU-10 (abrir y cerrar el local): código escrito, falta probarla en Docker. HU-11 (habilitar y deshabilitar platos): código escrito, falta ejecutar `test_plato.py` y probarla en el navegador como cocina y como cliente (403). **Sigue:** HU-12, HU-16 y HU-17.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-09 (cambiar estado): código escrito, falta probarla en Docker. HU-10 (abrir y cerrar el local): código escrito, falta probarla en Docker. HU-11 (habilitar y deshabilitar platos): código escrito, falta ejecutar `test_plato.py` y probarla en el navegador como cocina y como cliente (403). HU-12 (porciones del día): código escrito, falta ejecutar `test_porcion.py` en Docker y probarla en el navegador como cocina y como cliente (403). **Sigue:** HU-16 y HU-17.
 
 **Avisos conocidos**
 
@@ -651,6 +651,25 @@ Plantilla:
   - El menú de los clientes ya se vuelve a pedir cada 5 segundos (HU-04), así que el cambio se ve sin recargar; la pantalla de cocina también se vuelve a pedir
   - Los pedidos ya confirmados no se tocan: el cambio solo escribe `plato.habilitado`
   - No hay "crear ni editar platos": es de HU-17
+
+### HU-12: Registrar las porciones del día
+- Estado: implementada; falta ejecutar `test_porcion.py` en Docker y probarla como cocina y como cliente (403)
+- Rama y PR: feat/hu-12-porciones, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_django/api/: repositorios/porcion_repositorio.py, servicios/porcion_servicio.py, rutas/porcion_rutas.py, tests/test_porcion.py (nuevos); reglas.py y comun/errores.py (solo añadidos)
+  - frontend/src/: repositorios/porcionRepositorio.js, servicios/porcionServicio.js, paginas/cocina/Porciones.jsx, rutas/modulos/porcionRutas.jsx (nuevos); configuracion/vistasPorRol.js ("Porciones del día" es un enlace)
+- Funciones y endpoints:
+  - porcion_servicio.listar(), porcion_servicio.registrar()
+  - GET /api/cocina/porciones: roles cocina y administrador; `nombre`, `page`, `page_size` (20 por defecto, máx. 50); 200 con fecha, local_abierto, results (plato_id, nombre, habilitado, porciones_totales o null, porciones_reservadas, porciones_disponibles), count, page y page_size; 400 VAL-02; 401; 403 AUTH-06
+  - PATCH /api/cocina/porciones/<plato_id>: roles cocina y administrador; `{porciones_totales}` entero de 0 a 10000; 200 con la fila del plato; 400 VAL-02; 401; 403 AUTH-06; 404 PLATO-01; 422 RN-15 o POR-01
+- Reglas implementadas: RN-15 en api/reglas.py; RN-14 ya existía (HU-06)
+- Pruebas: test_porcion.py (6). Pasaron en un entorno simulado con SQLite (login y usuarios sustituidos); falta correrlas en el proyecto
+- Decisiones o supuestos (no vienen de entrevistas):
+  - Solo se registran las porciones de hoy (fecha en La Paz)
+  - El administrador también puede usar los endpoints; la vista del frontend pide el rol cocina
+  - Registrar bloquea la fila de configuracion, así nadie abre el local mientras se guarda
+  - El cambio de porciones no se guarda en `auditoria`
+  - La pantalla se vuelve a pedir cada 5 segundos y conserva lo escrito sin guardar
 
 ## 15. Al terminar cada HU
 
