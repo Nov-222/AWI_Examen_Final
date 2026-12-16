@@ -27,3 +27,6 @@ PLATO_INEXISTENTE = ("PED-01", "Uno de los platos del pedido ya no existe. Quít
 # HU-07
 PEDIDO_AJENO = ("PED-02", "Este pedido no es tuyo.")
 PEDIDO_INEXISTENTE = ("PED-03", "El pedido no existe.")
+
+# HU-09
+TRANSICION_INVALIDA = ("PED-04", "El pedido no puede pasar a ese estado. Revisa su estado actual.")

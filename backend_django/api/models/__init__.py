@@ -4,3 +4,4 @@ from .usuario import Identidad, Rol, Usuario, UsuarioRol  # noqa: F401
 from .sesion import CodigoOAuth, TokenRefresco  # noqa: F401
 from .menu import Configuracion, DisponibilidadDiaria, Plato
 from .pedido import DetallePedido, Pedido  # noqa: F401
+from .auditoria import Auditoria  # noqa: F401

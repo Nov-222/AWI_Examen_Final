@@ -5,6 +5,8 @@ from .comun.errores import ApiError
 
 MINUTOS_MINIMOS_RECOJO = 30
 MAX_CARACTERES_MODIFICACIONES = 300
+PLATOS_ADVERTENCIA = 6
+TRANSICIONES_COCINA = {"pendiente": "en_preparacion", "en_preparacion": "preparado", "preparado": "recogido"}
 
 
 # RN-01: un pedido solo admite modificaciones al momento de hacerlo; una vez enviado no se puede cambiar.
@@ -65,3 +67,30 @@ def exigir_maximo_de_platos(unidades, maximo):
 def exigir_porciones(se_reservo, plato):
     if not se_reservo:
         raise ApiError(422, "RN-14", f"No quedan suficientes porciones de «{plato.nombre}».")
+
+
+# RN-01 (cocina): las modificaciones de un pedido enviado no se cambian.
+# Origen: HU-09. Responde 422 "RN-01". Prueba: tests/test_estado.py::test_rn_01_...
+def exigir_modificaciones_sin_cambios(datos):
+    if "modificaciones" in datos:
+        raise ApiError(422, "RN-01", "Las modificaciones de un pedido enviado no se pueden cambiar.")
+
+
+# RN-10: un pedido recogido no se modifica (solo admite el reembolso de HU-19).
+# Origen: HU-09, HU-19. Responde 422 "RN-10". Prueba: tests/test_estado.py::test_rn_10_...
+def exigir_pedido_modificable(estado):
+    if estado == "recogido":
+        raise ApiError(422, "RN-10", "Un pedido recogido ya no se puede modificar.")
+
+
+def transicion_de_cocina_permitida(anterior, nuevo):
+    """Solo se avanza un paso (ARTEFACTO.md, seccion 8). no_recogido y reembolsado no salen de aqui."""
+    return TRANSICIONES_COCINA.get(anterior) == nuevo
+
+
+# RN-16: advertencia si ya hay mas de 6 platos en preparacion, sin bloquear.
+# Origen: HU-09. Respuesta: 200 con "advertencia". Prueba: tests/test_estado.py::test_rn_16_...
+def advertencia_de_cocina(platos_en_preparacion):
+    if platos_en_preparacion > PLATOS_ADVERTENCIA:
+        return f"Ya había {platos_en_preparacion} platos en preparación (más de {PLATOS_ADVERTENCIA})."
+    return None
