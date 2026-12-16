@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useCarrito } from "../../contextos/useCarrito.js";
+import { limiteAlSumar } from "../../servicios/carritoServicio.js";
 import { useSesion } from "../../contextos/SesionContexto.jsx";
 import { INTERVALO_MS, TAMANO_PAGINA, verMenu } from "../../servicios/menuServicio.js";
 import Aviso from "../../componentes/Aviso.jsx";
@@ -89,8 +90,11 @@ export default function Menu() {
                 <p className="menu__estado">{estadoDe(plato, menu.local_abierto)}</p>
                 {(plato.se_puede_agregar || carrito.platos[plato.id] > 0) && (
                   <Cantidad nombre={plato.nombre} valor={carrito.platos[plato.id] ?? 0}
-                    puedeSumar={plato.se_puede_agregar} // RN-04, RN-13
+                    puedeSumar={plato.se_puede_agregar && !limiteAlSumar(carrito, plato, menu.max_platos_pedido)} // RN-02, RN-04, RN-13
                     alCambiar={(n) => cambiarCantidad(plato.id, n)} />
+                )}
+                {carrito.platos[plato.id] > 0 && limiteAlSumar(carrito, plato, menu.max_platos_pedido) && (
+                  <p className="menu__descripcion" role="status">{limiteAlSumar(carrito, plato, menu.max_platos_pedido)}</p>
                 )}
               </li>
             ))}

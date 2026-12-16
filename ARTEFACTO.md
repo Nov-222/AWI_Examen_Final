@@ -524,7 +524,7 @@ Plantilla:
   - El carrito se guarda en sessionStorage por usuario; se borra al cerrar sesión
   - El recojo es el mismo día
   - Modificaciones: máximo 300 caracteres
-  - Las advertencias no bloquean el carrito
+  - El botón + se bloquea al llegar a las porciones disponibles o al máximo por pedido; si la disponibilidad baja después, se avisa
 
 ## 15. Al terminar cada HU
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSesion } from "../../contextos/SesionContexto.jsx";
 import { useCarrito } from "../../contextos/useCarrito.js";
-import { calcularTotal, horaPropuesta, lineas } from "../../servicios/carritoServicio.js";
+import { calcularTotal, horaPropuesta, limiteAlSumar, lineas } from "../../servicios/carritoServicio.js";
 import { INTERVALO_MS, verMenuCompleto } from "../../servicios/menuServicio.js";
 import Aviso from "../../componentes/Aviso.jsx";
 import Boton from "../../componentes/Boton.jsx";
@@ -75,8 +75,11 @@ export default function Carrito() {
                     <span className="carrito__nombre">{plato.nombre}</span>
                     <span>Bs {calcularTotal([{ plato, cantidad }])}</span>
                   </div>
-                  <Cantidad nombre={plato.nombre} valor={cantidad} puedeSumar={plato.se_puede_agregar}
+                  <Cantidad nombre={plato.nombre} valor={cantidad} puedeSumar={plato.se_puede_agregar && !limiteAlSumar(carrito, plato, maximo)} // RN-02
                     alCambiar={(n) => cambiarCantidad(plato.id, n)} />
+                  {plato.se_puede_agregar && limiteAlSumar(carrito, plato, maximo) && (
+                    <p role="status">{limiteAlSumar(carrito, plato, maximo)}</p>
+                  )}
                   {!plato.habilitado && (
                     <Aviso tipo="error">Ya no está disponible. Quítalo del carrito.</Aviso> // RN-04
                   )}

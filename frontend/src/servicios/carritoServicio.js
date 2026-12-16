@@ -10,6 +10,14 @@ export function conCantidad(carrito, platoId, cantidad) {
 
 export const contarUnidades = (carrito) => Object.values(carrito.platos).reduce((suma, n) => suma + n, 0);
 
+// Motivo por el que no se puede sumar otra unidad del plato; "" si se puede.
+export function limiteAlSumar(carrito, plato, maximo) {
+  if (maximo && contarUnidades(carrito) >= maximo) return `Llegaste al máximo de ${maximo} platos por pedido.`; // RN-02
+  const cantidad = carrito.platos[plato.id] ?? 0;
+  if (plato.se_puede_agregar && cantidad >= plato.porciones_disponibles) return "No quedan más porciones de este plato.";
+  return "";
+}
+
 export const lineas = (carrito, platos) =>
   platos.filter((p) => carrito.platos[p.id] > 0).map((p) => ({ plato: p, cantidad: carrito.platos[p.id] }));
 
