@@ -20,6 +20,7 @@ equipo pequeño que hoy trabaja con WhatsApp y papel.
 13. [Limitaciones conocidas](#13-limitaciones-conocidas)
 14. [Documentación](#14-documentación)
 15. [Estado de implementación y trazabilidad por historias de usuario](#15-estado-de-implementación-y-trazabilidad-por-historias-de-usuario)
+16. [Informe de lo que salió mal](#16-informe-de-lo-que-salió-mal)
 
 ## 1. Introducción
 
@@ -437,7 +438,7 @@ implementado. El detalle está en el
 
 **Gestión**
 - [Tablero de GitHub Projects](https://github.com)
-- Informe de lo que salió mal (`docs/INFORME_PROBLEMAS.md`, pendiente)
+- [Informe de lo que salió mal](docs/INFORME_PROBLEMAS.md) (resumen en la [sección 16](#16-informe-de-lo-que-salió-mal))
 
 ## 15. Estado de implementación y trazabilidad por historias de usuario
 
@@ -460,3 +461,18 @@ La siguiente matriz resume las historias de usuario desarrolladas a plenitud, su
 | HU-12 | Registrar las porciones del día | Relacionada con E1: P7; E2: P2, P6 y P8 | Cocina (`RN-14`, `RN-15`) | `GET /api/cocina/porciones`, `PATCH /api/cocina/porciones/<plato_id>` | `test_porcion.py` |
 | HU-13 | Ver el historial general | Relacionada con E1: P8 y P13 | Finanzas (solo lectura en Flask) | `GET /api/finanzas/pedidos` | `backend_flask/tests/test_historial.py` |
 | HU-18 | Ver las métricas | E1: P13 | Administrador (solo lectura en Flask) | `GET /api/finanzas/metricas` | `backend_flask/tests/test_metricas.py` |
+
+## 16. Informe de lo que salió mal
+
+El detalle completo (qué pasó, por qué pasó, cómo se solucionó y qué se haría distinto) está en
+[INFORME_PROBLEMAS.md](INFORME_PROBLEMAS.md). Este es el resumen.
+
+| # | Problema | Efecto en el proyecto |
+|---|---|---|
+| 1 | **Mala organización del tiempo.** El responsable desarrolló el sistema en tres días (del 2026-12-13, fecha de las entrevistas, al 2026-12-16, día de la presentación) y no completó todas las historias de usuario | Se completaron HU-00, HU-01 a HU-13 y HU-18; quedaron pendientes HU-14, 15, 16, 17, 19 y 20 |
+| 2 | **Sacrificio de historias el día de la presentación.** Por falta de tiempo se decidió no entregar a medias las historias restantes | Requisito 7 parcial (1 de 3 vistas de administración), RN-11 sin implementar y requisito 11 (despliegue) no cumplido |
+| 3 | **Uso excesivo de los archivos de contexto (Artefactos).** Se invirtió demasiado tiempo en escribir y mantener `ARTEFACTO.md`, `ARTEFACTO_2.md` y `PENDIENTES.md` | Menos tiempo para las historias; documentación de apoyo que quedó atrasada respecto del código |
+
+Además, la revisión final del repositorio encontró cifras y descripciones desactualizadas, y
+faltan el README, el contrato de la API y la tabla de trazabilidad como documento propio. Todo
+está en el informe de lo que salió mal.
