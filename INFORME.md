@@ -328,7 +328,7 @@ Estado de cada requisito al momento de esta entrega:
 | 1 | Autenticación única | Django emite un JWT con los tres métodos; Flask lo verifica | `backend_django/api/comun/tokens.py`, `backend_flask/api/comun/tokens.py` | `test_login`, `test_oauth`, `test_tokens`, `test_sesion`, `test_refresco` |
 | 2 | Autorización en ambos servidores | Cada ruta valida rol mediante decoradores (`@requiere_sesion`) y, cuando corresponde, propiedad del recurso; Flask refuerza además solo lectura en ruta, conexión y permisos SQL | `backend_django/api/comun/autenticacion.py`, `backend_flask/api/comun/autenticacion.py`, `historial_servicio.py` | `test_registro`, `test_perfil`, `test_historial` (Django y Flask), `test_cocina`, `test_plato`, `test_porcion`, `test_metricas` |
 | 3 | 4 roles con permisos distintos | Cliente, Cocina, Finanzas y Administrador; vistas filtradas por rol en frontend y bloqueadas en rutas y backends | `frontend/src/configuracion/vistasPorRol.js`, `frontend/src/rutas/RutaProtegida.jsx`, `backend_django/api/comun/autenticacion.py` | `test_plato`, `test_porcion`, `test_cocina`, `test_historial`, `test_metricas` |
-| 4 | Más de 10 reglas | 13 reglas activas implementadas y centralizadas en un módulo único de Django (`RN-01` a `RN-05`, `RN-07` a `RN-10`, `RN-13` a `RN-16`; reglas `RN-06`, `RN-12` y `RN-17` descartadas, `RN-11` vinculada a HU-19) | `backend_django/api/reglas.py`, [REGLAS.md](REGLAS.md) | `test_menu`, `test_carrito`, `test_pedido`, `test_local`, `test_plato`, `test_porcion`, `test_estado` |
+| 4 | Más de 10 reglas | 13 reglas activas implementadas y centralizadas en un módulo único de Django (`RN-01` a `RN-05`, `RN-07` a `RN-10`, `RN-13` a `RN-16`; reglas `RN-06`, `RN-12` y `RN-17` descartadas, `RN-11` vinculada a HU-19) | `backend_django/api/reglas.py`; en [REGLAS.md](REGLAS.md) se detalla, por regla, cómo se valida, qué responde la API y su prueba | `test_menu`, `test_carrito`, `test_pedido`, `test_local`, `test_plato`, `test_porcion`, `test_estado` |
 | 5 | Datos en volumen | Script reproducible con semilla fija y verificaciones de coherencia | `db/seed/seed.py` | Verificación al final del script |
 | 6 | Listas en el servidor | Paginación (`page`, `page_size`), filtros y ordenamiento (`ordering`) en la capa de repositorios | `backend_django/api/repositorios/`, `backend_flask/api/repositorios/` | `test_menu`, `test_historial` (Django y Flask), `test_plato`, `test_porcion` |
 | 7 | Panel de administración propio | **Parcial: 1 de 3 vistas.** Vista de Métricas implementada a medida en React con consumo de Flask (`/metricas`), independiente del admin por defecto de Django. Faltan usuarios y roles (HU-16) y auditoría (HU-20) | `frontend/src/paginas/metricas/Metricas.jsx`, `frontend/src/rutas/modulos/metricasRutas.jsx` | `backend_flask/tests/test_metricas.py` |
@@ -432,7 +432,7 @@ implementado. El detalle está en el
 ## 14. Documentación
 
 **Análisis y reglas**
-- [Reglas de negocio](REGLAS.md)
+- [Reglas de negocio](REGLAS.md): origen, validación, respuesta de la API y prueba de cada regla
 - [Máquinas de estados](docs/diagramas/maquina-estados/Maquina_de_Estados.md)
 - [Historias de usuario](docs/historias/HISTORIAS.md)
 - Tabla de trazabilidad: [sección 15](#15-estado-de-implementación-y-trazabilidad-por-historias-de-usuario) de este informe (el documento `docs/TRAZABILIDAD.md` está pendiente)
