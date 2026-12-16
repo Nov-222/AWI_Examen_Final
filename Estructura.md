@@ -137,19 +137,23 @@ C:.
 |   |   |       
 |   |   +---repositorios
 |   |   |       historial_repositorio.py
+|   |   |       metricas_repositorio.py
 |   |   |       __init__.py
 |   |   |       
 |   |   +---rutas
 |   |   |       historial_rutas.py
+|   |   |       metricas_rutas.py
 |   |   |       __init__.py
 |   |   |       
 |   |   \---servicios
 |   |           historial_servicio.py
+|   |           metricas_servicio.py
 |   |           __init__.py
 |   |           
 |   \---tests
 |           base.py
 |           test_historial.py
+|           test_metricas.py
 |           __init__.py
 |           
 +---db
@@ -262,6 +266,7 @@ C:.
         |           inicio.css
         |           login.css
         |           menu.css
+        |           metricas.css
         |           pedido.css
         |           
         +---paginas
@@ -294,6 +299,9 @@ C:.
         |   +---menu
         |   |       Menu.jsx
         |   |       
+        |   +---metricas
+        |   |       Metricas.jsx
+        |   |       
         |   +---pedido
         |   |       PedidoConfirmado.jsx
         |   |       
@@ -312,6 +320,7 @@ C:.
         |       localRepositorio.js
         |       loginRepositorio.js
         |       menuRepositorio.js
+        |       metricasRepositorio.js
         |       pedidoRepositorio.js
         |       platoRepositorio.js
         |       porcionRepositorio.js
@@ -331,6 +340,7 @@ C:.
         |           localRutas.jsx
         |           loginRutas.jsx
         |           menuRutas.jsx
+        |           metricasRutas.jsx
         |           pedidoRutas.jsx
         |           platoRutas.jsx
         |           porcionRutas.jsx
@@ -346,6 +356,7 @@ C:.
         |       localServicio.js
         |       loginServicio.js
         |       menuServicio.js
+        |       metricasServicio.js
         |       pedidoServicio.js
         |       platoServicio.js
         |       porcionServicio.js
