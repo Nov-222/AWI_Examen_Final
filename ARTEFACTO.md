@@ -304,7 +304,7 @@ Reglas descartadas, que no se implementan: RN-06, RN-12 y RN-17.
 
 ## 12. Historias y trazabilidad
 
-Orden de desarrollo: HU-00 a HU-05 (terminadas; HU-04 y HU-05 se adelantaron), HU-06, HU-16, HU-17, HU-11, HU-12, HU-10, HU-08, HU-09, HU-07 (adelantada: se hizo justo después de HU-06), HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
+Orden de desarrollo: HU-00 a HU-05 (terminadas; HU-04 y HU-05 se adelantaron), HU-06, HU-16, HU-17, HU-11, HU-12, HU-10, HU-08 (adelantada: se hizo después de HU-07), HU-09, HU-07 (adelantada: se hizo justo después de HU-06), HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
 
 Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de trazabilidad del informe.
 
@@ -318,7 +318,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-05 | E1: P2; E2: P7; E3: P8 | cliente, RN-01, RN-05 | (pendiente) | `GET /api/menu` (campos nuevos) | `backend_django/api/tests/test_carrito.py` |
 | HU-06 | E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9 | cliente, RN-02, 04, 05, 13, 14 | (pendiente) | `POST /api/pedidos` | `backend_django/api/tests/test_pedido.py` |
 | HU-07 | Relacionada con E1: P11; E3: P2 | cliente | (pendiente) | `GET /api/mis-pedidos`, `GET /api/mis-pedidos/<id>` | `backend_django/api/tests/test_historial.py` |
-| HU-08 | E1: P3; E2: P1 y P3; E3: P1 y P2 | cocina | | | |
+| HU-08 | E1: P3; E2: P1 y P3; E3: P1 y P2 | cocina | (pendiente) | `GET /api/cocina/pedidos`, `GET /api/cocina/pedidos/<id>` | `backend_django/api/tests/test_cocina.py` |
 | HU-09 | E2: P1, P3 y P5; E3: P1 y P2 | cocina, RN-01, 10, 16 | | | |
 | HU-10 | E1: P4 y P8; E3: P5 | cocina, RN-07, 08, 09, 13 | | | |
 | HU-11 | E2: P6 y P9 | cocina, RN-03, RN-04 | | | |
@@ -334,7 +334,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil) HU-03 (mi cuenta y cierre de sesión) HU-04 (menú) y HU-05 (carrito). **En curso:** HU-06 (finalizar la compra) y HU-07 (historial de compras): código escrito, falta ejecutar sus pruebas en Docker (`test_pedido.py`, `test_historial.py`) y probarlas en el navegador. **Sigue:** HU-16, HU-17, HU-11, HU-12 y HU-10.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). **Sigue:** HU-16, HU-17, HU-11, HU-12, HU-10 y HU-09.
 
 **Avisos conocidos**
 
@@ -528,7 +528,7 @@ Plantilla:
   - El estado del local (abierto o cerrado) se muestra en el menú y en el carrito con `EstadoLocal`, a partir de `local_abierto` de `GET /api/menu`; no hay endpoint nuevo. No se muestra nada hasta la primera respuesta del servidor, para no mostrar un "cerrado" falso. Reemplaza los avisos de local cerrado que había en `Menu.jsx` y `Carrito.jsx`
 
 ### HU-06: Finalizar la compra
-- Estado: implementada; falta ejecutar `test_pedido.py` y probarla como cliente y como otro rol (403)
+- Estado: terminada
 - Rama y PR: feat/hu-06-compra, #(pendiente)
 - Archivos creados o cambiados:
   - backend_django/api/: models/pedido.py (+1 línea en models/__init__.py), repositorios/pedido_repositorio.py, servicios/pedido_servicio.py, rutas/pedido_rutas.py, tests/test_pedido.py (nuevos); reglas.py (funciones `exigir_*`) y comun/errores.py (`PLATO_INEXISTENTE`) (cambiados)
@@ -549,7 +549,7 @@ Plantilla:
   - Un plato que no existe responde 404 `PED-01`; el máximo de 50 platos distintos y de 1000 unidades por línea es solo un límite de formato
 
 ### HU-07: Ver mi historial de compras
-- Estado: implementada; falta ejecutar `test_historial.py` en Docker y probarla como cliente y como otro rol (403)
+- Estado: terminada
 - Rama y PR: feat/hu-07-historial, #(pendiente)
 - Archivos creados o cambiados:
   - backend_django/api/: repositorios/historial_repositorio.py, servicios/historial_servicio.py, rutas/historial_rutas.py, tests/test_historial.py (nuevos); comun/errores.py (cambiado: +`PEDIDO_AJENO` y `PEDIDO_INEXISTENTE`)
@@ -571,6 +571,29 @@ Plantilla:
   - El detalle `GET /api/mis-pedidos/<id>` existe por el criterio de 403, pero React no lo usa: la lista ya trae todo
   - `paginas/pedido/PedidoConfirmado.jsx` y su ruta quedaron sin uso (el carrito ya no navega allí); se pueden borrar en un commit aparte
   - Desde el carrito se llega con `state.pedidoNuevo`, que muestra un aviso de confirmación en el historial
+
+### HU-08: Ver los pedidos en cocina
+- Estado: implementada; falta ejecutar `test_cocina.py` en Docker y probarla como cocina y como cliente (403)
+- Rama y PR: feat/hu-08-cocina, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_django/api/: comun/pedidos.py, repositorios/cocina_repositorio.py, servicios/cocina_servicio.py, rutas/cocina_rutas.py, tests/test_cocina.py (nuevos)
+  - frontend/src/: repositorios/cocinaRepositorio.js, servicios/cocinaServicio.js, configuracion/columnasCocina.js, paginas/cocina/PedidosCocina.jsx, paginas/cocina/DetallePedido.jsx, rutas/modulos/cocinaRutas.jsx, estilos/paginas/cocina.css (nuevos)
+  - Cambiados: configuracion/vistasPorRol.js ("Pedidos" de cocina es un enlace), estilos/index.css (+1 @import)
+- Funciones y endpoints:
+  - cocina_servicio.ver_tablero(): las cuatro columnas con `count` (total real) y `results` (los que se muestran)
+  - cocina_servicio.ver_pedido(): detalle con cliente, teléfono, platos, modificaciones, total y estado
+  - comun/pedidos.py: total_de(), unidades_de(), linea_a_diccionario() (cálculos que comparten las vistas de cocina; el total no se guarda)
+  - GET /api/cocina/pedidos: rol cocina (el administrador también lo tiene); 200 con `columnas`: lista de { id (pendiente, en_preparacion, preparado, finalizados), count, results }; cada tarjeta trae id, estado, cliente, fecha_recojo, hora_recojo, unidades, total y con_modificaciones; 401; 403 AUTH-06
+  - GET /api/cocina/pedidos/<id>: rol cocina; 200 con id, estado, pagado, creado_en, fecha_recojo, hora_recojo, modificaciones, total, platos y cliente { nombre, telefono }; 401; 403 AUTH-06; 404 `PED-03`
+- Reglas implementadas: ninguna RN (la HU no tiene reglas de negocio)
+- Pruebas: test_cocina.py (13)
+- Decisiones o supuestos (no vienen de entrevistas):
+  - Cada columna muestra un máximo: 50 en los activos (por hora de recojo, el que vence primero) y 20 en Finalizados (los más recientes). El `count` entrega el total real; la pantalla avisa "Mostrando N de M". Sin tope, Finalizados traería los 100 000 pedidos del seed. Los límites son `LIMITE_ACTIVOS` y `LIMITE_FINALIZADOS` en `cocina_servicio.py`
+  - Finalizados agrupa `recogido` y `no_recogido`, como dice la historia. Los `reembolsado` no aparecen en el tablero
+  - Los pedidos con modificaciones se distinguen con una franja y la etiqueta "Con modificaciones" en la tarjeta; el texto completo se ve en el detalle
+  - El tablero y el detalle abierto se vuelven a pedir cada 5 segundos (sin WebSockets), igual que el menú; así un pedido nuevo aparece sin recargar
+  - El detalle se abre en un panel lateral con la tarjeta como botón; se cierra con el botón o con Escape
+  - Solo lectura: avanzar el estado es de HU-09, que probablemente agregue su ruta (por ejemplo `PATCH /api/cocina/pedidos/<id>`) en `cocina_rutas.py`
 
 ## 15. Al terminar cada HU
 
