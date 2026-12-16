@@ -141,7 +141,7 @@ frontend/
 - **Una prueba automática por regla**, llamada `test_rn_XX_<descripcion>`.
 - **Estados siempre en minúscula** y con guion bajo en la base de datos y en la API: `pendiente`, `en_preparacion`, `preparado`, `recogido`, `no_recogido`, `reembolsado`. El texto que ve el usuario lleva mayúscula inicial y espacios ("En preparación"). Estados del local: `abierto` y `cerrado`.
 - **Roles en minúscula** en la base de datos y en el token.
-- **Errores en JSON:** `{"code": "RN-05", "description": "texto claro"}`. Códigos de acceso: `AUTH-01` a `AUTH-06`; de registro: `REG-01`; de perfil: `PERFIL-01`; de formato: `VAL-01` y `VAL-02`.
+- **Errores en JSON:** `{"code": "RN-05", "description": "texto claro"}`. Códigos de acceso: `AUTH-01` a `AUTH-06`; de registro: `REG-01`; de perfil: `PERFIL-01`; de formato: `VAL-01` y `VAL-02`; de pedidos: `PED-01` (plato inexistente, 404).
 - **Códigos HTTP:** 401 sin token válido; 403 sin permiso por rol o por propiedad; 404 si no existe; **422 cuando se viola una regla de negocio o una transición**, con el código de la regla en `code`.
 - **Listas:** parámetros `page`, `page_size`, `ordering` y los filtros de cada vista. Respuesta con `results`, `count`, `page` y `page_size`.
 - **Nombres:** archivos de Python en snake_case; de JavaScript en camelCase y componentes en PascalCase. Estilos con BEM, un bloque por archivo, sin estilos dentro de los componentes.
@@ -285,18 +285,18 @@ Si no actualiza ninguna fila, no alcanza y se rechaza con RN-14.
 
 | RN | Regla | Dónde se valida | Respuesta de la API | Prueba |
 |---|---|---|---|---|
-| RN-01 | Un pedido solo admite modificaciones al crearlo | Carrito: un solo texto (`paginas/carrito/Carrito.jsx`). Servidor: pendiente (HU-06) | pendiente (HU-06) | pendiente (HU-06) |
-| RN-02 | El administrador define el máximo de platos por pedido | `configuracion`; se entrega en `GET /api/menu`. Rechazo: pendiente (HU-06) | `max_platos_pedido` | `tests/test_carrito.py::test_rn_02_el_menu_entrega_el_maximo_configurado` |
+| RN-01 | Un pedido solo admite modificaciones al crearlo | Carrito: un solo texto (`paginas/carrito/Carrito.jsx`). Servidor: se guardan solo en `POST /api/pedidos`; ningún endpoint las cambia (`api/reglas.py`, `MAX_CARACTERES_MODIFICACIONES`) | 400 `VAL-02` si pasan de 300 caracteres | `tests/test_pedido.py::test_rn_01_las_modificaciones_se_guardan_al_crear_y_tienen_limite` |
+| RN-02 | El administrador define el máximo de platos por pedido | `configuracion`; se entrega en `GET /api/menu`. Rechazo: `api/reglas.py::exigir_maximo_de_platos` | `max_platos_pedido`; rechazo 422 `RN-02` | `tests/test_carrito.py::test_rn_02_el_menu_entrega_el_maximo_configurado`, `tests/test_pedido.py::test_rn_02_mas_platos_que_el_maximo_responde_422` |
 | RN-03 | Solo cocina o administrador habilitan o deshabilitan platos | | | |
-| RN-04 | Un plato deshabilitado no se puede pedir; lo ya confirmado continúa | `api/reglas.py::plato_se_puede_pedir` | En el menú: 200 con `se_puede_agregar: false`. Rechazo 422: pendiente (HU-06) | `tests/test_menu.py::test_rn_04_un_plato_deshabilitado_no_se_puede_agregar` |
-| RN-05 | La hora de recojo es al menos 30 minutos después de crear el pedido | `api/reglas.py::hora_minima_recojo` | `hora_minima_recojo`; rechazo 422 pendiente (HU-06) | `tests/test_carrito.py::test_rn_05_...` |
+| RN-04 | Un plato deshabilitado no se puede pedir; lo ya confirmado continúa | `api/reglas.py::plato_se_puede_pedir` | En el menú: 200 con `se_puede_agregar: false`. Al comprar: 422 `RN-04` (`api/reglas.py::exigir_plato_pedible`) | `tests/test_menu.py::test_rn_04_un_plato_deshabilitado_no_se_puede_agregar`, `tests/test_pedido.py::test_rn_04_un_plato_deshabilitado_responde_422` |
+| RN-05 | La hora de recojo es al menos 30 minutos después de crear el pedido | `api/reglas.py::hora_minima_recojo` | `hora_minima_recojo`; al comprar: 422 `RN-05` (`api/reglas.py::exigir_hora_de_recojo`) | `tests/test_carrito.py::test_rn_05_...`, `tests/test_pedido.py::test_rn_05_rechaza_recojo_antes_de_30_minutos` |
 | RN-07 | No se cierra el local con pedidos `pendiente` o `en_preparacion` | | | |
 | RN-08 | Al cerrar el local, los `preparado` pasan a `no_recogido` | | | |
 | RN-09 | Al abrir el local, los platos deshabilitados siguen así hasta confirmarlo | | | |
 | RN-10 | Un `recogido` no se modifica; reembolso total pasa a `reembolsado`, parcial lo deja `recogido` | | | |
 | RN-11 | Solo el administrador reembolsa `preparado`, `recogido` o `no_recogido`, con motivo y monto | | | |
-| RN-13 | No se aceptan pedidos con el local cerrado | `api/reglas.py::local_acepta_pedidos` | En el menú: 200 con `local_abierto: false`. Rechazo 422: pendiente (HU-06) | `tests/test_menu.py::test_rn_13_con_el_local_cerrado_no_se_puede_agregar_nada` |
-| RN-14 | No se piden más porciones que las disponibles del día | | | |
+| RN-13 | No se aceptan pedidos con el local cerrado | `api/reglas.py::local_acepta_pedidos` | En el menú: 200 con `local_abierto: false`. Al comprar: 422 `RN-13` (`api/reglas.py::exigir_local_abierto`) | `tests/test_menu.py::test_rn_13_con_el_local_cerrado_no_se_puede_agregar_nada`, `tests/test_pedido.py::test_rn_13_con_el_local_cerrado_responde_422` |
+| RN-14 | No se piden más porciones que las disponibles del día | `api/repositorios/pedido_repositorio.py::reservar_porciones` (UPDATE atómico) y `api/reglas.py::exigir_porciones` | 422 `RN-14`; no queda nada reservado | `tests/test_pedido.py::test_rn_14_sin_porciones_suficientes_responde_422_y_no_reserva_nada` |
 | RN-15 | Las porciones del día solo se cambian con el local cerrado | | | |
 | RN-16 | Advertencia si hay más de 6 platos en preparación, sin bloquear | | | |
 
@@ -316,7 +316,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-03 | Relacionada con E3: P2 y P10 | todos | (pendiente) | `GET /api/cuenta`, `POST /api/auth/logout` | `backend_django/api/tests/test_sesion.py` |
 | HU-04 | E1: P2, P4 y P11; E2: P6 y P9 | cliente, RN-04, RN-13 | (pendiente) | `GET /api/menu` | `backend_django/api/tests/test_menu.py` |
 | HU-05 | E1: P2; E2: P7; E3: P8 | cliente, RN-01, RN-05 | (pendiente) | `GET /api/menu` (campos nuevos) | `backend_django/api/tests/test_carrito.py` |
-| HU-06 | E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9 | cliente, RN-02, 04, 05, 13, 14 | | | |
+| HU-06 | E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9 | cliente, RN-02, 04, 05, 13, 14 | (pendiente) | `POST /api/pedidos` | `backend_django/api/tests/test_pedido.py` |
 | HU-07 | Relacionada con E1: P11; E3: P2 | cliente | | | |
 | HU-08 | E1: P3; E2: P1 y P3; E3: P1 y P2 | cocina | | | |
 | HU-09 | E2: P1, P3 y P5; E3: P1 y P2 | cocina, RN-01, 10, 16 | | | |
@@ -334,7 +334,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil) HU-03 (mi cuenta y cierre de sesión) HU-04 (menú) y HU-05 (carrito). **Sigue:** HU-06, HU-16, HU-17, HU-11, HU-12 y HU-10.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil) HU-03 (mi cuenta y cierre de sesión) HU-04 (menú) y HU-05 (carrito). **En curso:** HU-06 (finalizar la compra): código escrito, falta ejecutar sus pruebas en Docker y probarla en el navegador. **Sigue:** HU-16, HU-17, HU-11, HU-12 y HU-10.
 
 **Avisos conocidos**
 
@@ -526,6 +526,26 @@ Plantilla:
   - Modificaciones: máximo 300 caracteres
   - El botón + se bloquea al llegar a las porciones disponibles o al máximo por pedido; si la disponibilidad baja después, se avisa
   - El estado del local (abierto o cerrado) se muestra en el menú y en el carrito con `EstadoLocal`, a partir de `local_abierto` de `GET /api/menu`; no hay endpoint nuevo. No se muestra nada hasta la primera respuesta del servidor, para no mostrar un "cerrado" falso. Reemplaza los avisos de local cerrado que había en `Menu.jsx` y `Carrito.jsx`
+
+### HU-06: Finalizar la compra
+- Estado: implementada; falta ejecutar `test_pedido.py` y probarla como cliente y como otro rol (403)
+- Rama y PR: feat/hu-06-compra, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_django/api/: models/pedido.py (+1 línea en models/__init__.py), repositorios/pedido_repositorio.py, servicios/pedido_servicio.py, rutas/pedido_rutas.py, tests/test_pedido.py (nuevos); reglas.py (funciones `exigir_*`) y comun/errores.py (`PLATO_INEXISTENTE`) (cambiados)
+  - frontend/src/: repositorios/pedidoRepositorio.js, servicios/pedidoServicio.js, paginas/pedido/PedidoConfirmado.jsx, rutas/modulos/pedidoRutas.jsx, estilos/paginas/pedido.css (+1 @import) (nuevos); paginas/carrito/Carrito.jsx (cambiado: botón "Confirmar y pagar")
+- Funciones y endpoints:
+  - pedido_servicio.crear_pedido(): una transacción que valida las reglas, crea el pedido y sus líneas y reserva las porciones
+  - POST /api/pedidos: rol cliente; cuerpo `{platos: [{plato_id, cantidad}], modificaciones, hora_recojo: "HH:MM"}`; 201 con id, estado, pagado, hora_recojo, modificaciones, total y platos; 400 VAL-02; 401; 403 AUTH-06 o PERFIL-01; 404 PED-01; 422 con `code` RN-13, RN-04, RN-02, RN-05 o RN-14 (en ese orden)
+- Reglas implementadas: RN-01, RN-02, RN-04, RN-05, RN-13 y RN-14 en api/reglas.py
+- Pruebas: test_pedido.py (13)
+- Decisiones o supuestos (no vienen de entrevistas):
+  - El pedido nace `pendiente` y `pagado = true`; el pago QR es simulado: se acepta siempre
+  - La reserva de porciones es un UPDATE atómico por plato (sección 9) dentro de `transaction.atomic()`: si un plato falla, se deshace todo. Las pruebas corren con SQLite; la reserva debe comprobarse también contra PostgreSQL (aviso de la sección 13)
+  - La hora de recojo llega como "HH:MM" de hoy en La Paz; el servidor arma la fecha. Debe ser 30 minutos o más después del momento de la compra, medido con segundos
+  - El total se calcula al responder y no se guarda; cada línea guarda el `precio_unitario` vigente
+  - Con éxito, React vacía el carrito y va a una pantalla provisional `/pedido-confirmado`. Cuando exista HU-07 (historial), ir allí. Si el servidor rechaza la compra, el carrito queda igual y se muestra el mensaje
+  - `POST /api/pedidos` usa la ruta `pedidos`; HU-07 debe agregar el GET en esa misma ruta (despachando por método) o usar otra
+  - Un plato que no existe responde 404 `PED-01`; el máximo de 50 platos distintos y de 1000 unidades por línea es solo un límite de formato
 
 ## 15. Al terminar cada HU
 
