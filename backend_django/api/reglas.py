@@ -6,6 +6,8 @@ from .comun.errores import ApiError
 MINUTOS_MINIMOS_RECOJO = 30
 MAX_CARACTERES_MODIFICACIONES = 300
 PLATOS_ADVERTENCIA = 6
+ESTADOS_QUE_IMPIDEN_CERRAR = ("pendiente", "en_preparacion")
+ESTADO_AL_CERRAR = "no_recogido"  # RN-08: en que se convierte un pedido preparado al cerrar
 TRANSICIONES_COCINA = {"pendiente": "en_preparacion", "en_preparacion": "preparado", "preparado": "recogido"}
 
 
@@ -94,3 +96,17 @@ def advertencia_de_cocina(platos_en_preparacion):
     if platos_en_preparacion > PLATOS_ADVERTENCIA:
         return f"Hay {platos_en_preparacion} platos en preparación (más de {PLATOS_ADVERTENCIA})."
     return None
+
+
+# RN-07: no se cierra el local con pedidos pendientes o en preparacion.
+# Origen: HU-10. Responde 422 "RN-07" e indica cuantos hay. Prueba: tests/test_local.py::test_rn_07_...
+def exigir_sin_pedidos_en_curso(pedido_ids):
+    if pedido_ids:
+        numeros = ", ".join(str(i) for i in pedido_ids[:10]) + ("…" if len(pedido_ids) > 10 else "")
+        raise ApiError(422, "RN-07", f"No se puede cerrar: hay {len(pedido_ids)} pedidos sin terminar (n.º {numeros}).")
+
+
+# RN-09: al abrir, los platos deshabilitados siguen asi hasta que se confirme su habilitacion.
+# Origen: HU-10. Solo se habilitan los confirmados. Prueba: tests/test_local.py::test_rn_09_...
+def platos_a_habilitar(deshabilitados, confirmados):
+    return [i for i in deshabilitados if i in confirmados]
