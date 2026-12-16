@@ -37,21 +37,21 @@ Aplicación web para recibir y controlar pedidos para recoger de un restaurante 
 | Servidor | Responsabilidad |
 |---|---|
 | Django | Autenticación, cliente, cocina, usuarios, menú, configuración y reembolsos |
-| Flask | Historial general, última jornada, métricas y consulta de auditoría (pendiente de crear) |
+| Flask | Historial general, última jornada, métricas y consulta de auditoría. Solo lee. Creado con HU-13 (historial general); el resto, con sus HU |
 
 ## 2. Cómo levantar y probar
 
 Un solo comando levanta todo: `docker compose up -d --build`.
 
-**Orden de arranque:** `db` (crea esquema, catálogo y permisos, solo con el volumen vacío) -> `seed` (carga datos y termina; no hace nada si ya hay pedidos) -> `backend_django` -> `frontend`.
+**Orden de arranque:** `db` (crea esquema, catálogo y permisos, solo con el volumen vacío) -> `seed` (carga datos y termina; no hace nada si ya hay pedidos) -> `backend_django` y `backend_flask` -> `frontend`.
 
 | Servicio | Qué es | Dirección |
 |---|---|---|
-| `frontend` | nginx con React compilado; reenvía `/api` a Django | `http://localhost:5173` (variable `WEB_PORT`; en AWS, 80) |
+| `frontend` | nginx con React compilado; reenvía `/api/finanzas/` a Flask y el resto de `/api/` a Django | `http://localhost:5173` (variable `WEB_PORT`; en AWS, 80) |
 | `backend_django` | gunicorn en el puerto 8000, sin publicar | solo por `http://localhost:5173/api/...` |
 | `db` | PostgreSQL 16 | `localhost:5433` desde la PC (DBeaver, psql); dentro de Docker, `db:5432` |
 | `seed` | Carga datos de volumen y termina | no tiene dirección |
-| `backend_flask` | Pendiente de crear | |
+| `backend_flask` | gunicorn en el puerto 5000, sin publicar | solo por `http://localhost:5173/api/finanzas/...` |
 
 **Comandos**
 
@@ -63,6 +63,8 @@ docker compose run --rm -e SEED_FORZAR=1 seed        vaciar y recargar los datos
 docker compose down -v                               borrar todo, incluido el volumen de datos
 docker compose up -d --force-recreate backend_django aplicar cambios de .env
 docker compose exec backend_django python manage.py test --settings=config.settings_test
+docker compose logs backend_flask --tail 50           ver errores de Flask
+docker compose exec backend_flask python -m unittest discover -s tests -t .      pruebas de Flask (contra PostgreSQL)
 ```
 
 Si editas `db/seed/seed.py`, ejecuta `docker compose build seed` (el script va dentro de la imagen).
@@ -81,7 +83,7 @@ Si editas `db/seed/seed.py`, ejecuta `docker compose build seed` (el script va d
 | `JWT_SECRET_KEY`, `JWT_ISSUER`, `JWT_EXPIRES_MINUTES`, `JWT_REFRESH_HOURS` | Token. Django firma y Flask verifica (mismas variables) | Django, Flask |
 | `GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` | Claves de las aplicaciones OAuth | Django |
 
-**Regla para Flask:** cuando se cree su servicio en el compose, no uses `env_file: .env`. Dale con `environment:` solo `FLASK_DB_*`, `JWT_*` y lo que necesite. Si recibiera `DJANGO_DB_PASSWORD`, podría escribir en la base y se perdería la protección.
+**Regla para Flask:** su servicio en el compose no usa `env_file: .env`: recibe con `environment:` solo `POSTGRES_DB`, `FLASK_DB_*` y `JWT_SECRET_KEY` y `JWT_ISSUER`. Cualquier variable nueva que necesite se agrega ahí, una por una. Si recibiera `DJANGO_DB_PASSWORD`, podría escribir en la base y se perdería la protección.
 
 **Cuentas de prueba** (clave: el valor de `SEED_PASSWORD`)
 
@@ -118,7 +120,15 @@ backend_django/
     rutas/                     <tema>_rutas.py: reciben y validan el formato; se descubren solas
     reglas.py                  (se crea con la primera RN) una función por regla, constantes arriba
     tests/                     test_<tema>.py y base.py
-backend_flask/                 pendiente, misma estructura por capas
+backend_flask/
+  Dockerfile  requirements.txt  wsgi.py
+  api/
+    config.py                  variables de entorno (solo FLASK_DB_*, JWT_*)
+    comun/                     errores.py, http.py, tokens.py (solo verifica), autenticacion.py, base_datos.py (solo lectura)
+    repositorios/              <tema>_repositorio.py: SQL con parametros, sin reglas
+    servicios/                 <tema>_servicio.py
+    rutas/                     <tema>_rutas.py: cada archivo expone un `blueprint`; se descubren solas
+  tests/                       test_<tema>.py y base.py; corren contra el PostgreSQL de Docker
 frontend/
   Dockerfile  nginx.conf  vite.config.js  package.json
   src/
@@ -323,7 +333,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-10 | E1: P4 y P8; E3: P5 | cocina, RN-07, 08, 09, 13 | (pendiente) | `GET /api/cocina/local`, `POST /api/cocina/local/abrir`, `POST /api/cocina/local/cerrar` | `backend_django/api/tests/test_local.py` |
 | HU-11 | E2: P6 y P9 | cocina, RN-03, RN-04 | (pendiente) | `GET /api/cocina/platos`, `PATCH /api/cocina/platos/<id>` | `backend_django/api/tests/test_plato.py` |
 | HU-12 | Relacionada con E1: P7; E2: P2, P6 y P8 | cocina, RN-14, RN-15 | (pendiente) | `GET /api/cocina/porciones`, `PATCH /api/cocina/porciones/<id>` | `backend_django/api/tests/test_porcion.py` |
-| HU-13 | Relacionada con E1: P8 y P13 | finanzas | | | |
+| HU-13 | Relacionada con E1: P8 y P13 | finanzas | (pendiente) | `GET /api/finanzas/pedidos` (Flask) | `backend_flask/tests/test_historial.py` |
 | HU-14 | E1: P8 y P13 | finanzas | | | |
 | HU-15 | Relacionada con E1: P2, P8 y P9 | administrador | | | |
 | HU-16 | Relacionada con E1: P9 | administrador | | | |
@@ -334,10 +344,11 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-09 (cambiar estado): código escrito, falta probarla en Docker. HU-10 (abrir y cerrar el local): código escrito, falta probarla en Docker. HU-11 (habilitar y deshabilitar platos): código escrito, falta ejecutar `test_plato.py` y probarla en el navegador como cocina y como cliente (403). HU-12 (porciones del día): código escrito, falta ejecutar `test_porcion.py` en Docker y probarla en el navegador como cocina y como cliente (403). **Sigue:** HU-16 y HU-17.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-09 (cambiar estado): código escrito, falta probarla en Docker. HU-10 (abrir y cerrar el local): código escrito, falta probarla en Docker. HU-11 (habilitar y deshabilitar platos): código escrito, falta ejecutar `test_plato.py` y probarla en el navegador como cocina y como cliente (403). HU-12 (porciones del día): código escrito, falta ejecutar `test_porcion.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-13 (historial general, primera HU de Flask): código escrito y probado en un PostgreSQL 16 local con 96 000 pedidos; falta levantar todo con `docker compose up -d --build` y probarla en el navegador como finanzas, administrador y cliente (403). **Sigue:** HU-16 y HU-17.
 
 **Avisos conocidos**
 
+- **Pruebas de Flask.** Corren contra el PostgreSQL de Docker con el seed cargado y solo leen: comparan la API con consultas SQL independientes (por ejemplo, el filtro por día contra `AT TIME ZONE 'America/La_Paz'`). Si la base está vacía, las que necesitan datos se omiten.
 - **Pruebas con SQLite.** Las pruebas de Django corren con SQLite, que no se comporta igual que PostgreSQL. Desde HU-06 (reserva atómica de porciones) y en las HU de Flask (zona horaria, agregaciones), las pruebas de esa lógica deben correr contra el PostgreSQL de Docker.
 - **Documentación por actualizar:** el diagrama y `Base_de_Datos.md` deben incluir `token_refresco` y `codigo_oauth`; `Decision_Generacion_De_Datos.md` debe decir que esas dos tablas quedan vacías en el seed; el seed incluye el usuario `finanzas@elcortijo.test`.
 - **Token de refresco** en `sessionStorage` (el de acceso, en memoria). Es una decisión de simplicidad: dejarla escrita en `Decision_Autenticacion.md` como alternativa descartada la cookie `HttpOnly`.
@@ -670,6 +681,27 @@ Plantilla:
   - Registrar bloquea la fila de configuracion, así nadie abre el local mientras se guarda
   - El cambio de porciones no se guarda en `auditoria`
   - La pantalla se vuelve a pedir cada 5 segundos y conserva lo escrito sin guardar
+
+### HU-13: Ver el historial general
+- Estado: implementada; probada en un PostgreSQL 16 local (23 pruebas, 96 000 pedidos); falta levantarla con Docker y probarla en el navegador como finanzas, administrador y cliente (403)
+- Rama y PR: feat/hu-13-historial-general, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_flask/ (nuevo, completo): Dockerfile, .dockerignore, requirements.txt, wsgi.py, api/__init__.py, api/config.py, api/comun/ (errores.py, http.py, tokens.py, autenticacion.py, base_datos.py), api/repositorios/historial_repositorio.py, api/servicios/historial_servicio.py, api/rutas/historial_rutas.py, tests/base.py, tests/test_historial.py
+  - frontend/src/: repositorios/finanzasRepositorio.js, servicios/finanzasServicio.js, configuracion/opcionesFinanzas.js, paginas/finanzas/HistorialGeneral.jsx, rutas/modulos/finanzasRutas.jsx, estilos/paginas/finanzas.css (nuevos); estilos/index.css (+1 @import), configuracion/vistasPorRol.js ("Historial general" es un enlace)
+  - Infraestructura: docker-compose.yml (servicio `backend_flask` sin `env_file`; el frontend depende de él) y frontend/nginx.conf (`/api/finanzas/` va a Flask)
+- Funciones y endpoints:
+  - historial_servicio.listar_pedidos()
+  - GET /api/finanzas/pedidos: roles finanzas y administrador; `fecha` (un día) o `desde` y/o `hasta` (rango, ambos extremos incluidos), `estado`, `ordering` (creado_en, total, cliente, estado; con `-` para descendente; por defecto `-creado_en`), `page`, `page_size` (20 por defecto, máx. 100); 200 con results (id, creado_en, cliente, estado, total), count, page y page_size; 400 VAL-02; 401 AUTH-05; 403 AUTH-06; cualquier otro método, 405
+- Reglas implementadas: ninguna RN (la HU no tiene reglas de negocio); "solo lee" se cumple en tres capas: la ruta solo acepta GET, la conexión se abre en modo lectura y el usuario de la base no tiene permisos de escritura
+- Pruebas: backend_flask/tests/test_historial.py (23): acceso (401, 403 por rol, 405, escritura rechazada por la base), formato (400), lista, total, paginación, orden, filtros por fecha, rango y estado, y día en hora de La Paz. Se comprobó que fallan si el día se calcula en UTC o si se pierde el último día del rango
+- Decisiones o supuestos (no vienen de entrevistas):
+  - Los filtros de fecha son días de La Paz (sección 9); en la base se guarda en UTC y los rangos se convierten a medianoche de La Paz
+  - La interfaz ofrece "Todas las fechas", "Un día" y "Rango de fechas"; el servidor acepta `fecha` o `desde`/`hasta`, no ambos
+  - Se puede ordenar por fecha, total, cliente y estado; el total sale de la suma de las líneas y se calcula, no se guarda
+  - Con 96 000 pedidos, ordenar por total tarda unos 280 ms (suma las líneas de todos los pedidos filtrados); los demás órdenes, menos de 40 ms
+  - La lista incluye todos los estados, también `reembolsado`; no se suma ningún total general (qué cuenta como venta lo define HU-14 o la de métricas)
+  - La página es de ancho propio (`finanzas`), no usa `Pagina`, para que quepa la tabla; no se actualiza sola (es un historial, no un tablero)
+  - Flask usa `POSTGRES_DB`, `FLASK_DB_USER` y `FLASK_DB_PASSWORD` con los mismos nombres que Django, y verifica el token con las mismas reglas (HS256, `iss`, `exp`, `iat`, `sub`)
 
 ## 15. Al terminar cada HU
 

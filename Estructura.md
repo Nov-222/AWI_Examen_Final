@@ -7,7 +7,7 @@ C:.
 |   ARTEFACTO.md
 |   ARTEFACTO_2.md
 |   docker-compose.yml
-|   Estrutura.md
+|   Estructura.md
 |   INFORME.md
 |   PENDIENTES.md
 |   REGLAS.md
@@ -54,6 +54,8 @@ C:.
 |   |   |       login_repositorio.py
 |   |   |       menu_repositorio.py
 |   |   |       pedido_repositorio.py
+|   |   |       plato_repositorio.py
+|   |   |       porcion_repositorio.py
 |   |   |       usuario_repositorio.py
 |   |   |       __init__.py
 |   |   |       
@@ -67,6 +69,8 @@ C:.
 |   |   |       menu_rutas.py
 |   |   |       oauth_rutas.py
 |   |   |       pedido_rutas.py
+|   |   |       plato_rutas.py
+|   |   |       porcion_rutas.py
 |   |   |       sesion_rutas.py
 |   |   |       __init__.py
 |   |   |       
@@ -80,6 +84,8 @@ C:.
 |   |   |       menu_servicio.py
 |   |   |       oauth_servicio.py
 |   |   |       pedido_servicio.py
+|   |   |       plato_servicio.py
+|   |   |       porcion_servicio.py
 |   |   |       sesion_servicio.py
 |   |   |       __init__.py
 |   |   |       
@@ -95,6 +101,8 @@ C:.
 |   |           test_oauth.py
 |   |           test_pedido.py
 |   |           test_perfil.py
+|   |           test_plato.py
+|   |           test_porcion.py
 |   |           test_refresco.py
 |   |           test_registro.py
 |   |           test_sesion.py
@@ -227,6 +235,8 @@ C:.
         |   |       DetallePedido.jsx
         |   |       Local.jsx
         |   |       PedidosCocina.jsx
+        |   |       Platos.jsx
+        |   |       Porciones.jsx
         |   |       
         |   +---cuenta
         |   |       MiCuenta.jsx
@@ -262,6 +272,8 @@ C:.
         |       loginRepositorio.js
         |       menuRepositorio.js
         |       pedidoRepositorio.js
+        |       platoRepositorio.js
+        |       porcionRepositorio.js
         |       sesionRepositorio.js
         |       
         +---rutas
@@ -278,6 +290,8 @@ C:.
         |           loginRutas.jsx
         |           menuRutas.jsx
         |           pedidoRutas.jsx
+        |           platoRutas.jsx
+        |           porcionRutas.jsx
         |           registroRutas.jsx
         |           
         +---servicios
@@ -290,6 +304,8 @@ C:.
         |       loginServicio.js
         |       menuServicio.js
         |       pedidoServicio.js
+        |       platoServicio.js
+        |       porcionServicio.js
         |       sesionServicio.js
         |       
         \---utilidades

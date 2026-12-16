@@ -40,11 +40,28 @@ services:
     expose:
       - "8000"                                             # solo lo ve el frontend, no se publica
 
+  backend_flask:                                           # solo lectura: historial general, jornada, metricas y auditoria
+    build: ./backend_flask
+    restart: unless-stopped
+    environment:                                           # sin env_file: Flask no debe recibir las claves de Django
+      DB_HOST: db
+      POSTGRES_DB: ${POSTGRES_DB}
+      FLASK_DB_USER: ${FLASK_DB_USER}
+      FLASK_DB_PASSWORD: ${FLASK_DB_PASSWORD}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ISSUER: ${JWT_ISSUER}
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "5000"                                             # solo lo ve el frontend, no se publica
+
   frontend:
     build: ./frontend
     restart: unless-stopped
     depends_on:
       - backend_django
+      - backend_flask                                      # nginx resuelve ambos nombres al arrancar
     ports:
       - "${WEB_PORT:-5173}:80"                             # local: 5173. En AWS: WEB_PORT=80
 

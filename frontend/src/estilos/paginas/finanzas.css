@@ -1,0 +1,26 @@
+.finanzas { width: 100%; max-width: 64rem; margin: 0 auto; padding: 1.5rem 1rem; }
+.finanzas__titulo { margin: 0 0 1rem; font-size: 1.5rem; }
+.finanzas__filtros { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0 0.5rem; }
+.finanzas__filtro { display: grid; gap: 0.25rem; flex: 1 1 11rem; font-size: 0.875rem; color: var(--color-suave); }
+.finanzas__campo {
+  padding: 0.625rem; font: inherit; color: inherit; background: var(--color-superficie);
+  border: 1px solid var(--color-borde); border-radius: var(--radio);
+}
+.finanzas__nota { margin: 0.5rem 0; color: var(--color-suave); }
+
+.finanzas__caja { overflow-x: auto; background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio); }
+.finanzas__tabla { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.finanzas__tabla th, .finanzas__tabla td { padding: 0.625rem 0.875rem; text-align: left; border-bottom: 1px solid var(--color-borde); }
+.finanzas__tabla th { font-size: 0.875rem; color: var(--color-suave); background: var(--color-fondo); }
+.finanzas__tabla tbody tr:last-child td { border-bottom: 0; }
+.finanzas__derecha { text-align: right !important; }
+
+.finanzas__estado {
+  padding: 0.125rem 0.625rem; font-size: 0.875rem; font-weight: 600;
+  color: var(--color-suave); border: 1px solid currentColor; border-radius: 999px;
+}
+.finanzas__estado--pendiente { color: var(--color-info); }
+.finanzas__estado--en_preparacion { color: var(--color-acento); }
+.finanzas__estado--preparado { color: var(--color-exito); }
+.finanzas__estado--no_recogido { color: var(--color-error); }
+.finanzas__paginas { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
