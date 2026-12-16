@@ -1,10 +1,23 @@
-.cocina__titulo { margin: 0 0 1rem; font-size: 1.5rem; }
-.cocina__tablero { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; align-items: start; }
-.cocina__columna { padding: 0.75rem; background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: var(--radio); }
-.cocina__columna-titulo { margin: 0 0 0.5rem; font-size: 1.125rem; }
+.cocina { width: 100%; max-width: 90rem; margin: 0 auto; padding: 1rem; }
+.cocina__titulo { margin: 0 0 0.75rem; font-size: 1.5rem; }
+
+/* Tablero fijo: cuatro columnas en una fila y de altura fija. La pagina no crece: cada lista se desplaza por dentro.
+   En pantallas angostas las columnas conservan su ancho y el tablero se desplaza hacia los lados. */
+.cocina__tablero {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem;
+  height: calc(100dvh - 13rem); min-height: 20rem;
+}
+.cocina__columna {
+  display: flex; flex-direction: column; min-height: 0; padding: 0.75rem;
+  background: var(--color-fondo); border: 1px solid var(--color-borde); border-radius: var(--radio);
+}
+.cocina__columna-titulo { flex: none; margin: 0 0 0.5rem; font-size: 1.125rem; }
 .cocina__columna-titulo span { color: var(--color-suave); font-weight: 400; }
-.cocina__nota, .cocina__vacio { margin: 0.5rem 0; color: var(--color-suave); font-size: 0.875rem; }
-.cocina__lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.5rem; }
+.cocina__nota, .cocina__vacio { flex: none; margin: 0.25rem 0 0.5rem; color: var(--color-suave); font-size: 0.875rem; }
+.cocina__lista { flex: 1; min-height: 0; margin: 0; padding: 0 0.25rem 0 0; list-style: none; display: grid; align-content: start; gap: 0.5rem; overflow-y: auto; }
+@media (max-width: 56rem) {
+  .cocina__tablero { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 16rem; overflow-x: auto; }
+}
 .cocina__tarjeta {
   display: grid; gap: 0.25rem; width: 100%; padding: 0.75rem; font: inherit; text-align: left; cursor: pointer;
   background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio);

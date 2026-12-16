@@ -6,7 +6,7 @@ import { etiquetaDeEstado, fechaCorta } from "../../utilidades/formatoPedido.js"
 import Aviso from "../../componentes/Aviso.jsx";
 import Boton from "../../componentes/Boton.jsx";
 import Encabezado from "../../componentes/Encabezado.jsx";
-import Pagina from "../../componentes/Pagina.jsx";
+import EstadoLocal from "../../componentes/EstadoLocal.jsx";
 import DetallePedido from "./DetallePedido.jsx";
 
 export default function PedidosCocina() {
@@ -25,7 +25,7 @@ export default function PedidosCocina() {
       try {
         const datos = await verTablero(accessToken);
         if (!vigente) return;
-        setTablero(Object.fromEntries(datos.columnas.map((c) => [c.id, c])));
+        setTablero({ ...datos, columnas: Object.fromEntries(datos.columnas.map((c) => [c.id, c])) });
         setError("");
       } catch (e) {
         if (vigente) setError(e.message);
@@ -42,9 +42,12 @@ export default function PedidosCocina() {
   return (
     <>
       <Encabezado usuario={usuario.nombre} />
-      <Pagina>
+      <main className="cocina">
         <h1 className="cocina__titulo">Pedidos</h1>
-        <p className="pagina__estado">El tablero se actualiza solo.</p>
+        <EstadoLocal abierto={tablero?.local_abierto} />
+        <p className="cocina__nota">
+          {tablero ? `Jornada del ${fechaCorta(tablero.fecha)}. ` : ""}El tablero se actualiza solo.
+        </p>
 
         {error && (
           <>
@@ -52,12 +55,12 @@ export default function PedidosCocina() {
             <Boton type="button" onClick={() => setIntento((n) => n + 1)}>Reintentar</Boton>
           </>
         )}
-        {!tablero && !error && <p className="pagina__estado">Cargando…</p>}
+        {!tablero && !error && <p className="cocina__nota">Cargando…</p>}
 
         {tablero && (
           <div className="cocina__tablero">
             {COLUMNAS.map(({ id, titulo }) => {
-              const columna = tablero[id] ?? { count: 0, results: [] };
+              const columna = tablero.columnas[id] ?? { count: 0, results: [] };
               return (
                 <section className="cocina__columna" key={id} aria-label={titulo}>
                   <h2 className="cocina__columna-titulo">{titulo} <span>({columna.count})</span></h2>
@@ -95,7 +98,7 @@ export default function PedidosCocina() {
         )}
 
         {abierto && <DetallePedido id={abierto} token={accessToken} alCerrar={cerrar} />}
-      </Pagina>
+      </main>
     </>
   );
 }
