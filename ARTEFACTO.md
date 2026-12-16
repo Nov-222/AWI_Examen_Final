@@ -288,14 +288,14 @@ Si no actualiza ninguna fila, no alcanza y se rechaza con RN-14.
 | RN-01 | Un pedido solo admite modificaciones al crearlo | | | |
 | RN-02 | El administrador define el máximo de platos por pedido | | | |
 | RN-03 | Solo cocina o administrador habilitan o deshabilitan platos | | | |
-| RN-04 | Un plato deshabilitado no se puede pedir; lo ya confirmado continúa | | | |
+| RN-04 | Un plato deshabilitado no se puede pedir; lo ya confirmado continúa | `api/reglas.py::plato_se_puede_pedir` | En el menú: 200 con `se_puede_agregar: false`. Rechazo 422: pendiente (HU-06) | `tests/test_menu.py::test_rn_04_un_plato_deshabilitado_no_se_puede_agregar` |
 | RN-05 | La hora de recojo es al menos 30 minutos después de crear el pedido | | | |
 | RN-07 | No se cierra el local con pedidos `pendiente` o `en_preparacion` | | | |
 | RN-08 | Al cerrar el local, los `preparado` pasan a `no_recogido` | | | |
 | RN-09 | Al abrir el local, los platos deshabilitados siguen así hasta confirmarlo | | | |
 | RN-10 | Un `recogido` no se modifica; reembolso total pasa a `reembolsado`, parcial lo deja `recogido` | | | |
 | RN-11 | Solo el administrador reembolsa `preparado`, `recogido` o `no_recogido`, con motivo y monto | | | |
-| RN-13 | No se aceptan pedidos con el local cerrado | | | |
+| RN-13 | No se aceptan pedidos con el local cerrado | `api/reglas.py::local_acepta_pedidos` | En el menú: 200 con `local_abierto: false`. Rechazo 422: pendiente (HU-06) | `tests/test_menu.py::test_rn_13_con_el_local_cerrado_no_se_puede_agregar_nada` |
 | RN-14 | No se piden más porciones que las disponibles del día | | | |
 | RN-15 | Las porciones del día solo se cambian con el local cerrado | | | |
 | RN-16 | Advertencia si hay más de 6 platos en preparación, sin bloquear | | | |
@@ -304,7 +304,7 @@ Reglas descartadas, que no se implementan: RN-06, RN-12 y RN-17.
 
 ## 12. Historias y trazabilidad
 
-Orden de desarrollo: HU-00 a HU-03 (terminadas), HU-16, HU-17, HU-11, HU-12, HU-10, HU-04 a HU-06, HU-08, HU-09, HU-07, HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
+Orden de desarrollo: HU-00 a HU-04 (terminadas; HU-04 se adelantó), HU-16, HU-17, HU-11, HU-12, HU-10, HU-05, HU-06, HU-08, HU-09, HU-07, HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
 
 Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de trazabilidad del informe.
 
@@ -314,7 +314,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-01 | Relacionada con E1: P11; E3: P2 | todos | (pendiente) | `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/canjear-codigo`, `GET /api/auth/oauth/<proveedor>/login`, `GET /api/auth/oauth/<proveedor>/callback` | `backend_django/api/tests/` (test_login, test_oauth, test_refresco, test_tokens) |
 | HU-02 | Relacionada con E1: P2 y P11; E3: P2 y P10 | cliente | (pendiente) | `POST /api/auth/registro`, `PATCH /api/cuenta/perfil` | `backend_django/api/tests/` (test_registro, test_perfil) |
 | HU-03 | Relacionada con E3: P2 y P10 | todos | (pendiente) | `GET /api/cuenta`, `POST /api/auth/logout` | `backend_django/api/tests/test_sesion.py` |
-| HU-04 | E1: P2, P4 y P11; E2: P6 y P9 | cliente, RN-04, RN-13 | | | |
+| HU-04 | E1: P2, P4 y P11; E2: P6 y P9 | cliente, RN-04, RN-13 | (pendiente) | `GET /api/menu` | `backend_django/api/tests/test_menu.py` |
 | HU-05 | E1: P2; E2: P7; E3: P8 | cliente, RN-01, RN-05 | | | |
 | HU-06 | E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9 | cliente, RN-02, 04, 05, 13, 14 | | | |
 | HU-07 | Relacionada con E1: P11; E3: P2 | cliente | | | |
@@ -334,7 +334,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil) y HU-03 (mi cuenta y cierre de sesión). **Sigue:** HU-16.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil) HU-03 (mi cuenta y cierre de sesión) y HU-04 (menú). **Sigue:** HU-16, HU-17, HU-11, HU-12, HU-10, HU-05 y HU-06.
 
 **Avisos conocidos**
 
@@ -489,6 +489,24 @@ Plantilla:
   - Se cierra solo la sesión actual, no las de otros dispositivos
   - El token de acceso ya emitido sigue siendo válido hasta vencer (JWT sin estado); se revoca el de refresco
   - Si no hay conexión al cerrar sesión, se borra en el navegador y el refresco queda sin revocar hasta vencer
+
+### HU-04: Ver el menú
+- Estado: terminada
+- Rama y PR: feat/hu-04-menu, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_django/api/: models/menu.py (+1 línea en models/__init__.py), reglas.py, repositorios/menu_repositorio.py, servicios/menu_servicio.py, rutas/menu_rutas.py, tests/test_menu.py (nuevos)
+  - frontend/src/: repositorios/menuRepositorio.js, servicios/menuServicio.js, paginas/menu/Menu.jsx, rutas/modulos/menuRutas.jsx, estilos/paginas/menu.css (nuevos)
+  - frontend/src/: configuracion/vistasPorRol.js, paginas/inicio/Inicio.jsx, estilos/paginas/inicio.css (cambiados: la vista Menú es un enlace); estilos/index.css (+1 @import)
+- Funciones y endpoints:
+  - menu_servicio.py: ver_menu(), hoy() (fecha en America/La_Paz)
+  - GET /api/menu: rol cliente; `nombre`, `ordering` (nombre, -nombre, precio, -precio), `page`, `page_size` (máx. 50); 200 con local_abierto, fecha, results, count, page, page_size; 400 VAL-02; 401; 403 AUTH-06 o PERFIL-01
+- Reglas implementadas: RN-04 y RN-13 en api/reglas.py (solo informan; el rechazo 422 es de HU-06)
+- Pruebas: test_menu.py (8)
+- Decisiones o supuestos (no vienen de entrevistas):
+  - El menú se vuelve a pedir cada 5 segundos (CC-5), sin WebSockets
+  - Con el local cerrado no se muestran las porciones
+  - Un plato sin fila de disponibilidad hoy se muestra como agotado
+  - El botón para agregar al carrito se crea en HU-05 y usa `se_puede_agregar`
 
 ## 15. Al terminar cada HU
 
