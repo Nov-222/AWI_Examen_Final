@@ -14,3 +14,9 @@ OAUTH_FALLIDO = ("AUTH-04", "No se pudo ingresar con el proveedor. Intenta de nu
 
 def no_autorizado(par):
     return ApiError(401, par[0], par[1])
+
+# HU-02 y rutas con sesion
+SESION_INVALIDA = ("AUTH-05", "La sesión no es válida o ya venció. Inicia sesión de nuevo.")
+SIN_PERMISO = ("AUTH-06", "No tienes permiso para esta acción.")
+CORREO_REPETIDO = ("REG-01", "Ya existe una cuenta con ese correo. Inicia sesión o usa otro correo.")
+PERFIL_INCOMPLETO = ("PERFIL-01", "Completa tu teléfono para poder usar el sistema.")
