@@ -226,8 +226,10 @@ Flask se organizan en las mismas tres capas:
 - Django lee y escribe en la base de datos; Flask usa un usuario de solo lectura.
 - Las reglas de negocio están en un módulo de Django (`backend_django/api/reglas.py`), con
   pruebas automáticas.
-- Docker Compose levanta Nginx, React, Django, Flask y PostgreSQL con un solo comando, y
-  otro comando carga los datos (ver [sección 11](#11-cómo-ejecutarlo)).
+- Docker Compose levanta el frontend (React servido por Nginx, que envía `/api/finanzas/` a Flask
+  y el resto de `/api/` a Django), Django, Flask y PostgreSQL con un solo comando, y otro comando
+  carga los datos (ver [sección 11](#11-cómo-ejecutarlo)). Como el navegador usa un solo origen,
+  en local no se necesita CORS.
 
 El detalle está en el [diagrama de componentes](docs/diagramas/diagramas-componentes/Diagrama_De_Componentes.md).
 
@@ -285,6 +287,22 @@ Los montos totales de los pedidos y las métricas de ingresos se calculan dinám
 
 ## 10. Cumplimiento de requisitos
 
+Estado de cada requisito al momento de esta entrega:
+
+| # | Estado | Qué falta |
+|---|---|---|
+| 1 | Cumplido | Probar Google y GitHub en el navegador (las pruebas automáticas simulan a los proveedores) |
+| 2 | Cumplido | Nada |
+| 3 | Parcial | Vistas de Finanzas (falta Última jornada) y de Administración (faltan 4 de 5) |
+| 4 | Cumplido | 13 de 14 reglas implementadas; RN-11 llega con HU-19 |
+| 5 | Cumplido, con dos tablas por justificar | `identidad` (unas 30 000) y `disponibilidad_diaria` (8 760) no llegan a 100 000 |
+| 6 | Cumplido | Medir los tiempos con 100 000 registros |
+| 7 | Parcial | 1 de 3 vistas (Métricas); faltan usuarios y roles y auditoría |
+| 8 | Cumplido | Nada |
+| 9 | Cumplido | Nada |
+| 10 | Parcial | Comprobar celular y solo teclado en cada vista; medir el rendimiento tras cientos de navegaciones |
+| 11 | No cumplido | Todo el despliegue |
+
 | # | Requisito | Cómo se cumple | Dónde está | Prueba |
 |---|---|---|---|---|
 | 1 | Autenticación única | Django emite un JWT con los tres métodos; Flask lo verifica | `backend_django/api/comun/tokens.py`, `backend_flask/api/comun/tokens.py` | `test_login`, `test_oauth`, `test_tokens`, `test_sesion`, `test_refresco` |
@@ -293,7 +311,7 @@ Los montos totales de los pedidos y las métricas de ingresos se calculan dinám
 | 4 | Más de 10 reglas | 13 reglas activas implementadas y centralizadas en un módulo único de Django (`RN-01` a `RN-05`, `RN-07` a `RN-10`, `RN-13` a `RN-16`; reglas `RN-06`, `RN-12` y `RN-17` descartadas, `RN-11` vinculada a HU-19) | `backend_django/api/reglas.py`, [REGLAS.md](REGLAS.md) | `test_menu`, `test_carrito`, `test_pedido`, `test_local`, `test_plato`, `test_porcion`, `test_estado` |
 | 5 | Datos en volumen | Script reproducible con semilla fija y verificaciones de coherencia | `db/seed/seed.py` | Verificación al final del script |
 | 6 | Listas en el servidor | Paginación (`page`, `page_size`), filtros y ordenamiento (`ordering`) en la capa de repositorios | `backend_django/api/repositorios/`, `backend_flask/api/repositorios/` | `test_menu`, `test_historial` (Django y Flask), `test_plato`, `test_porcion` |
-| 7 | Panel de administración propio | Vista de Métricas implementada a medida en React con consumo de Flask (`/metricas`), independiente del admin por defecto de Django | `frontend/src/paginas/metricas/Metricas.jsx`, `frontend/src/rutas/modulos/metricasRutas.jsx` | `backend_flask/tests/test_metricas.py` |
+| 7 | Panel de administración propio | **Parcial: 1 de 3 vistas.** Vista de Métricas implementada a medida en React con consumo de Flask (`/metricas`), independiente del admin por defecto de Django. Faltan usuarios y roles (HU-16) y auditoría (HU-20) | `frontend/src/paginas/metricas/Metricas.jsx`, `frontend/src/rutas/modulos/metricasRutas.jsx` | `backend_flask/tests/test_metricas.py` |
 | 8 | Arquitectura por capas | Rutas, servicios y repositorios en Django y Flask, y flujo página -> servicio -> repositorio en React | `backend_django/api/`, `backend_flask/api/`, `frontend/src/` | No aplica |
 | 9 | PostgreSQL y Docker Compose | Un comando levanta todo y otro carga los datos | `docker-compose.yml`, `db/` | Ver sección 11 |
 | 10 | Jornada de trabajo completa | Ver tabla siguiente | `frontend/src/` | Verificación funcional de interfaz y compilación (`npm run build`) |
@@ -304,22 +322,35 @@ Los montos totales de los pedidos y las métricas de ingresos se calculan dinám
 | Comportamiento | Técnica usada | Dónde |
 |---|---|---|
 | Estados de carga, vacío y error, con reintentar | Renderizado condicional explícito de estados de carga, vacío y error con acción de reintento y visualización de disponibilidad del local sin parpadeos previos | `frontend/src/componentes/Aviso.jsx`, `frontend/src/componentes/EstadoLocal.jsx` y páginas de módulos (`Menu.jsx`, `MisPedidos.jsx`, `PedidosCocina.jsx`, `HistorialGeneral.jsx`, `Metricas.jsx`) |
-| Rendimiento estable tras cientos de navegaciones | Limpieza de temporizadores (`clearInterval` en `useEffect`), paginación acotada en servidor y límites máximos de tarjetas en tablero de cocina (`LIMITE_ACTIVOS`, `LIMITE_FINALIZADOS`) | `frontend/src/paginas/menu/Menu.jsx`, `frontend/src/paginas/historial/MisPedidos.jsx`, `frontend/src/paginas/cocina/PedidosCocina.jsx`, `backend_django/api/servicios/cocina_servicio.py` |
-| Mostrar solo el resultado del último filtro | Uso de `AbortController` en peticiones de listado/filtrado para cancelar solicitudes en curso al cambiar parámetros o desmontar la vista | `frontend/src/repositorios/clienteHttp.js` y repositorios de consulta (`menuRepositorio.js`, `finanzasRepositorio.js`, `metricasRepositorio.js`) |
+| Rendimiento estable tras cientos de navegaciones | Consultas periódicas con `setTimeout` que se cancelan al salir de la vista, paginación acotada en servidor y límite de pedidos por columna del tablero de cocina (`LIMITE_ACTIVOS`, `LIMITE_FINALIZADOS`) | `frontend/src/paginas/menu/Menu.jsx`, `frontend/src/paginas/historial/MisPedidos.jsx`, `frontend/src/paginas/cocina/PedidosCocina.jsx`, `backend_django/api/servicios/cocina_servicio.py` |
+| Mostrar solo el resultado del último filtro | Cada vista que consulta datos marca su consulta como vigente (variable `vigente`) y descarta la respuesta si el filtro cambió o la vista se cerró: solo se muestra el resultado de la última consulta | `Menu.jsx`, `MisPedidos.jsx`, `PedidosCocina.jsx`, `DetallePedido.jsx`, `Platos.jsx`, `Porciones.jsx`, `Local.jsx`, `Carrito.jsx`, `HistorialGeneral.jsx` y `Metricas.jsx` |
 | Cambios visibles en otras vistas sin recargar | Sondeo periódico cada 5 segundos en vistas operativas (menú, historial de cliente, tablero y detalle de cocina, platos y porciones) y recarga inmediata tras mutaciones | `Menu.jsx`, `MisPedidos.jsx`, `PedidosCocina.jsx`, `DetallePedido.jsx`, `Platos.jsx`, `Porciones.jsx` |
 | Sin rastro del usuario anterior al cerrar sesión | Revocación del `refresh_token` en servidor, limpieza de `sessionStorage` (tokens y carrito por usuario) y recarga limpia hacia `/ingreso` descartando estado y caché en memoria | `frontend/src/contextos/SesionContexto.jsx`, `frontend/src/servicios/loginServicio.js`, `frontend/src/contextos/useCarrito.js` |
 | Validar antes de enviar y conservar lo escrito | Validaciones síncronas en cliente antes de invocar la API y preservación del estado de formulario y carrito ante respuestas de error 400/409/422 del servidor | `frontend/src/utilidades/validaciones.js`, `frontend/src/utilidades/validacionesCuenta.js`, `frontend/src/componentes/Campo.jsx`, `frontend/src/paginas/carrito/Carrito.jsx` |
-| Uso desde el celular y con teclado | Diseño responsivo con CSS modular BEM (incluyendo desplazamiento horizontal en tablero fijo de cocina), controles semánticos nativos y cierre de paneles con tecla `Escape` | `frontend/src/estilos/`, `frontend/src/componentes/`, `frontend/src/paginas/cocina/DetallePedido.jsx` |
+| Uso desde el celular y con teclado | CSS modular por componente y por página, desplazamiento horizontal en el tablero de cocina y cierre del detalle con la tecla `Escape`. Pendiente de comprobar: recorrer cada vista en una ventana angosta y solo con Tab y Enter | `frontend/src/estilos/`, `frontend/src/componentes/`, `frontend/src/paginas/cocina/DetallePedido.jsx` |
 
 ## 11. Cómo ejecutarlo
 
 ```bash
 cp .env.example .env              # y cambiar las claves
-docker compose up -d --build      # levanta Nginx, React, Django, Flask y PostgreSQL
+docker compose up -d --build      # levanta el frontend (React con Nginx), Django, Flask y PostgreSQL
 docker compose run --rm seed      # carga el volumen de datos (unos 20 segundos)
 ```
 
+Django espera a que termine el servicio `seed`, así que `docker compose up` ya carga los datos en el primer
+arranque; el segundo comando sirve para repetir la carga y no hace nada si la base ya tiene datos. La base queda
+publicada en el puerto 5433 de la máquina local, solo para desarrollo.
+
 Para empezar de cero: `docker compose down -v`. Sin `-v` los datos se conservan al reiniciar. Para forzar la recarga del volumen sin recrear contenedores: `docker compose run --rm -e SEED_FORZAR=1 seed`.
+
+Cuentas de prueba (la clave es el valor de `SEED_PASSWORD` del `.env`):
+
+| Rol | Correo |
+|---|---|
+| Administrador (también Cocina, Finanzas y Cliente) | `nancy@elcortijo.test` |
+| Cocina | `veronica@elcortijo.test`, `aaron@elcortijo.test` |
+| Finanzas (solo ese rol, para probar el 403) | `finanzas@elcortijo.test` |
+| Cliente | `cliente1@example.com` a `cliente100000@example.com` |
 
 Pruebas automáticas:
 
@@ -364,6 +395,10 @@ implementado. El detalle está en el
   antes de la defensa habrá que iniciar la instancia EC2, verificar los contenedores
   (`docker compose ps`, con `seed` en estado `Exited 0` y servicios activos) y comprobar la
   respuesta HTTPS de los cuatro subdominios y los flujos de autenticación.
+- Las pruebas de Django corren sobre SQLite en memoria (`config.settings_test`), no sobre PostgreSQL: la
+  reserva atómica de porciones (RN-14) no se ha probado con dos compras simultáneas en PostgreSQL. Las pruebas de
+  Flask sí usan PostgreSQL, pero firman el token a mano en lugar de pedirlo a Django.
+- Los tiempos de las consultas principales con 100 000 registros (`EXPLAIN ANALYZE`) aún no se han medido ni guardado.
 - Con HS256, quien conozca la clave puede firmar tokens; que solo Django firme es una
   convención del proyecto.
 - Un token de acceso no se puede revocar antes de vencer, y si cambian los roles de un
@@ -380,7 +415,7 @@ implementado. El detalle está en el
 - [Reglas de negocio](REGLAS.md)
 - [Máquinas de estados](docs/diagramas/maquina-estados/Maquina_de_Estados.md)
 - [Historias de usuario](docs/historias/HISTORIAS.md)
-- [Tabla de trazabilidad](docs/TRAZABILIDAD.md)
+- Tabla de trazabilidad: [sección 15](#15-estado-de-implementación-y-trazabilidad-por-historias-de-usuario) de este informe (el documento `docs/TRAZABILIDAD.md` está pendiente)
 
 **Entrevistas**
 - [Personas entrevistadas](docs/entrevistas/encuestados.md)
@@ -398,11 +433,11 @@ implementado. El detalle está en el
 - [Flujo de autenticación](docs/diagramas/flujo-autenticacion/Diagrama_De_Autenticacion.md)
 - [Diagrama de despliegue](docs/diagramas/despliegue/Diagrama_De_Despliegue.md)
 - [Modelo de datos](docs/diagramas/base-de-datos/Base_de_Datos.md)
-- [Contrato de la API](docs/API.md)
+- Contrato de la API (`docs/API.md`, pendiente)
 
 **Gestión**
 - [Tablero de GitHub Projects](https://github.com)
-- [Informe de lo que salió mal](docs/INFORME_PROBLEMAS.md)
+- Informe de lo que salió mal (`docs/INFORME_PROBLEMAS.md`, pendiente)
 
 ## 15. Estado de implementación y trazabilidad por historias de usuario
 
