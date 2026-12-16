@@ -1,0 +1,13 @@
+/* Para un bloque nuevo: crear su archivo en componentes/ o paginas/ y agregar aqui su @import. */
+@import "./base/variables.css";
+@import "./base/reset.css";
+
+@import "./componentes/pagina.css";
+@import "./componentes/tarjeta.css";
+@import "./componentes/formulario.css";
+@import "./componentes/boton.css";
+@import "./componentes/aviso.css";
+@import "./componentes/encabezado.css";
+
+@import "./paginas/login.css";
+@import "./paginas/inicio.css";
