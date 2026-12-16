@@ -117,6 +117,41 @@ C:.
 |           wsgi.py
 |           __init__.py
 |           
++---backend_flask
+|   |   .dockerignore
+|   |   Dockerfile
+|   |   requirements.txt
+|   |   wsgi.py
+|   |   
+|   +---api
+|   |   |   config.py
+|   |   |   __init__.py
+|   |   |   
+|   |   +---comun
+|   |   |       autenticacion.py
+|   |   |       base_datos.py
+|   |   |       errores.py
+|   |   |       http.py
+|   |   |       tokens.py
+|   |   |       __init__.py
+|   |   |       
+|   |   +---repositorios
+|   |   |       historial_repositorio.py
+|   |   |       __init__.py
+|   |   |       
+|   |   +---rutas
+|   |   |       historial_rutas.py
+|   |   |       __init__.py
+|   |   |       
+|   |   \---servicios
+|   |           historial_servicio.py
+|   |           __init__.py
+|   |           
+|   \---tests
+|           base.py
+|           test_historial.py
+|           __init__.py
+|           
 +---db
 |   +---init
 |   |       01-roles.sh
@@ -194,6 +229,7 @@ C:.
         |       avancesCocina.js
         |       columnasCocina.js
         |       estadosPedido.js
+        |       opcionesFinanzas.js
         |       vistasPorRol.js
         |       
         +---contextos
@@ -221,6 +257,7 @@ C:.
         |           carrito.css
         |           cocina.css
         |           cuenta.css
+        |           finanzas.css
         |           historial.css
         |           inicio.css
         |           login.css
@@ -240,6 +277,9 @@ C:.
         |   |       
         |   +---cuenta
         |   |       MiCuenta.jsx
+        |   |       
+        |   +---finanzas
+        |   |       HistorialGeneral.jsx
         |   |       
         |   +---historial
         |   |       MisPedidos.jsx
@@ -267,6 +307,7 @@ C:.
         |       cocinaRepositorio.js
         |       cuentaRepositorio.js
         |       estadoRepositorio.js
+        |       finanzasRepositorio.js
         |       historialRepositorio.js
         |       localRepositorio.js
         |       loginRepositorio.js
@@ -284,6 +325,7 @@ C:.
         |           carritoRutas.jsx
         |           cocinaRutas.jsx
         |           cuentaRutas.jsx
+        |           finanzasRutas.jsx
         |           historialRutas.jsx
         |           inicioRutas.jsx
         |           localRutas.jsx
@@ -299,6 +341,7 @@ C:.
         |       cocinaServicio.js
         |       cuentaServicio.js
         |       estadoServicio.js
+        |       finanzasServicio.js
         |       historialServicio.js
         |       localServicio.js
         |       loginServicio.js

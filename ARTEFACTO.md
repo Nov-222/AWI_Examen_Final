@@ -338,13 +338,13 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-15 | Relacionada con E1: P2, P8 y P9 | administrador | | | |
 | HU-16 | Relacionada con E1: P9 | administrador | | | |
 | HU-17 | E1: P9; relacionada con P12 | administrador, RN-02 | | | |
-| HU-18 | E1: P13 | administrador | | | |
+| HU-18 | E1: P13 | administrador | (pendiente) | `GET /api/finanzas/metricas` (Flask) | `backend_flask/tests/test_metricas.py` |
 | HU-19 | E1: P6 y P14; E3: P4 y P7 | administrador, RN-10, RN-11 | | | |
 | HU-20 | E1: P14; E3: P4 y P7 | administrador | | | |
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-09 (cambiar estado): código escrito, falta probarla en Docker. HU-10 (abrir y cerrar el local): código escrito, falta probarla en Docker. HU-11 (habilitar y deshabilitar platos): código escrito, falta ejecutar `test_plato.py` y probarla en el navegador como cocina y como cliente (403). HU-12 (porciones del día): código escrito, falta ejecutar `test_porcion.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-13 (historial general, primera HU de Flask): código escrito y probado en un PostgreSQL 16 local con 96 000 pedidos; falta levantar todo con `docker compose up -d --build` y probarla en el navegador como finanzas, administrador y cliente (403). **Sigue:** HU-16 y HU-17.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-09 (cambiar estado): código escrito, falta probarla en Docker. HU-10 (abrir y cerrar el local): código escrito, falta probarla en Docker. HU-11 (habilitar y deshabilitar platos): código escrito, falta ejecutar `test_plato.py` y probarla en el navegador como cocina y como cliente (403). HU-12 (porciones del día): código escrito, falta ejecutar `test_porcion.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-13 (historial general, primera HU de Flask): código escrito y probado en un PostgreSQL 16 local con 96 000 pedidos; falta levantar todo con `docker compose up -d --build` y probarla en el navegador como finanzas, administrador y cliente (403). HU-18 (métricas, Flask): código escrito; falta ejecutar `test_metricas.py` contra el PostgreSQL de Docker y probarla en el navegador como administrador y como finanzas y cliente (403). **Sigue:** HU-16 y HU-17.
 
 **Avisos conocidos**
 
@@ -702,6 +702,28 @@ Plantilla:
   - La lista incluye todos los estados, también `reembolsado`; no se suma ningún total general (qué cuenta como venta lo define HU-14 o la de métricas)
   - La página es de ancho propio (`finanzas`), no usa `Pagina`, para que quepa la tabla; no se actualiza sola (es un historial, no un tablero)
   - Flask usa `POSTGRES_DB`, `FLASK_DB_USER` y `FLASK_DB_PASSWORD` con los mismos nombres que Django, y verifica el token con las mismas reglas (HS256, `iss`, `exp`, `iat`, `sub`)
+
+### HU-18: Ver las métricas
+- Estado: implementada; falta ejecutar las pruebas en Docker y probarla en el navegador
+- Rama y PR: feat/hu-18-metricas, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_flask/api/: repositorios/metricas_repositorio.py, servicios/metricas_servicio.py, rutas/metricas_rutas.py (nuevos); backend_flask/tests/test_metricas.py (nuevo)
+  - frontend/src/: repositorios/metricasRepositorio.js, servicios/metricasServicio.js, paginas/metricas/Metricas.jsx, rutas/modulos/metricasRutas.jsx, estilos/paginas/metricas.css (nuevos); estilos/index.css (+1 @import), configuracion/vistasPorRol.js ("Métricas" es un enlace a `/metricas`)
+- Funciones y endpoints:
+  - metricas_servicio.calcular(), metricas_servicio.elegir_extremos()
+  - GET /api/finanzas/metricas: solo administrador; `fecha` (un día) o `desde` y/o `hasta` (rango, ambos extremos incluidos); 200 con ingresos, total_platos_vendidos, plato_mas_vendido, plato_menos_vendido (cada uno {id, nombre, cantidad} o null) y platos (todos, de mayor a menor); 400 VAL-02; 401 AUTH-05; 403 AUTH-06; cualquier otro método, 405
+- Reglas implementadas: ninguna RN (la HU no tiene reglas de negocio); cálculos de la sección 9; "solo lee" en las tres capas de HU-13
+- Pruebas: backend_flask/tests/test_metricas.py: acceso (401, 403 por rol, 405), formato (400), totales sin filtro, un día en hora de La Paz y rango contra SQL aparte, más y menos vendido, reembolsados excluidos, periodo sin ventas, desempate
+- Decisiones o supuestos (no vienen de entrevistas):
+  - Los criterios de la HU citan la "sección 6", pero los cálculos están en la sección 9
+  - Ingresos = suma de líneas de pedidos no `reembolsado` (un `no_recogido` cuenta) menos los `reembolso_parcial`
+  - Los reembolsos parciales se asignan al periodo por la fecha de creación del pedido, no por la fecha del reembolso; solo se restan los de pedidos que cuentan como venta, para no restar dos veces un pedido reembolsado del todo
+  - `platos` incluye todos los del catálogo, también los que vendieron 0; por eso el menos vendido puede ser uno con 0
+  - Empate en más o menos vendido: gana el nombre que va primero en el alfabeto
+  - Sin ventas en el periodo: ingresos 0.00, más y menos vendido en null
+  - El endpoint vive bajo /api/finanzas/ (nginx ya lo envía a Flask) aunque solo entre el administrador
+  - Los filtros de fecha y su validación son los mismos de HU-13 (la ruta importa `_fecha` de historial_rutas.py)
+  - La página reutiliza las clases del bloque `finanzas` (filtros y tabla); solo las tarjetas tienen estilo propio (`metricas.css`)
 
 ## 15. Al terminar cada HU
 
