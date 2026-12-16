@@ -2,13 +2,18 @@
 from ..models import DetallePedido, Pedido
 
 
-def pedidos_en(estados, orden, limite):
-    """Los primeros `limite` pedidos de esos estados, con su cliente, segun `orden` (tupla de campos)."""
-    return list(Pedido.objects.filter(estado__in=estados).select_related("cliente").order_by(*orden)[:limite])
+def _de_la_jornada(estados, desde, hasta):
+    """Pedidos de esos estados creados desde `desde` (incluido) hasta `hasta` (excluido)."""
+    return Pedido.objects.filter(estado__in=estados, creado_en__gte=desde, creado_en__lt=hasta)
 
 
-def contar(estados):
-    return Pedido.objects.filter(estado__in=estados).count()
+def pedidos_en(estados, desde, hasta, orden, limite):
+    """Los primeros `limite` pedidos de la jornada, con su cliente, segun `orden` (tupla de campos)."""
+    return list(_de_la_jornada(estados, desde, hasta).select_related("cliente").order_by(*orden)[:limite])
+
+
+def contar(estados, desde, hasta):
+    return _de_la_jornada(estados, desde, hasta).count()
 
 
 def buscar_pedido(pedido_id):

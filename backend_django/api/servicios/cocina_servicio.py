@@ -1,16 +1,32 @@
 """Tablero de pedidos de cocina (HU-08). Solo lectura: el cambio de estado es de HU-09."""
+from datetime import datetime, time, timedelta
+
+from django.utils import timezone
+
 from ..comun.errores import ApiError, PEDIDO_INEXISTENTE
 from ..comun.pedidos import linea_a_diccionario, total_de, unidades_de
 from ..repositorios import cocina_repositorio as cocina_repo
+from ..repositorios import menu_repositorio as menu_repo
 from .menu_servicio import ZONA
 
-# Un tablero no puede traer los 100 000 pedidos del historial: cada columna muestra un maximo y entrega
-# el total real en `count`. Los activos salen por hora de recojo (lo que vence primero); los finalizados,
-# los mas recientes.
+# El tablero muestra solo la jornada de hoy (ARTEFACTO.md, seccion 9: un dia calendario en La Paz segun
+# `creado_en`). Aun asi, cada columna muestra un maximo y entrega el total real en `count`. Los activos salen
+# por hora de recojo (lo que vence primero); los finalizados, los mas recientes.
 LIMITE_ACTIVOS = 50
 LIMITE_FINALIZADOS = 20
 ORDEN_ACTIVOS = ("hora_recojo", "id")
 ORDEN_FINALIZADOS = ("-creado_en", "-id")
+
+
+def ahora():
+    return timezone.now()
+
+
+def _jornada():
+    """(fecha de hoy en La Paz, inicio, fin): el fin es la medianoche siguiente y no se incluye."""
+    hoy = ahora().astimezone(ZONA).date()
+    inicio = datetime.combine(hoy, time.min, tzinfo=ZONA)
+    return hoy, inicio, inicio + timedelta(days=1)
 
 
 def _columnas():
@@ -43,14 +59,20 @@ def _tarjeta(pedido, lineas):
 
 
 def ver_tablero():
-    """Las cuatro columnas, cada una con `count` (total real) y `results` (los que se muestran)."""
-    elegidos = [(id_, cocina_repo.contar(estados), cocina_repo.pedidos_en(estados, orden, limite))
+    """Las cuatro columnas de la jornada de hoy, cada una con `count` (total real) y `results` (los que se muestran)."""
+    fecha, desde, hasta = _jornada()
+    config = menu_repo.configuracion()
+    elegidos = [(id_, cocina_repo.contar(estados, desde, hasta), cocina_repo.pedidos_en(estados, desde, hasta, orden, limite))
                 for id_, estados, orden, limite in _columnas()]
     lineas = cocina_repo.lineas_de([p.id for _, _, pedidos in elegidos for p in pedidos])
-    return {"columnas": [
-        {"id": id_, "count": total, "results": [_tarjeta(p, lineas.get(p.id, [])) for p in pedidos]}
-        for id_, total, pedidos in elegidos
-    ]}
+    return {
+        "fecha": fecha.isoformat(),
+        "local_abierto": config is not None and config.local_abierto,
+        "columnas": [
+            {"id": id_, "count": total, "results": [_tarjeta(p, lineas.get(p.id, [])) for p in pedidos]}
+            for id_, total, pedidos in elegidos
+        ],
+    }
 
 
 def ver_pedido(pedido_id):
