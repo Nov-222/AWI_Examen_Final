@@ -16,5 +16,6 @@ def porciones_disponibles(plato_ids, fecha):
     return {f.plato_id: f.porciones_totales - f.porciones_reservadas for f in filas}
 
 
-def local_abierto():
-    return Configuracion.objects.filter(pk=1, local_abierto=True).exists()
+def configuracion():
+    """La unica fila de configuracion, o None."""
+    return Configuracion.objects.filter(pk=1).first()
