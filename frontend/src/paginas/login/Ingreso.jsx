@@ -54,6 +54,9 @@ export default function Ingreso() {
 
         <Boton variante="secundario" href={urlProveedor("google")}>Continuar con Google</Boton>
         <Boton variante="secundario" href={urlProveedor("github")}>Continuar con GitHub</Boton>
+
+        <p className="separador">¿No tienes cuenta?</p>
+        <Boton variante="secundario" to="/registro">Crear cuenta</Boton>
       </Tarjeta>
     </Pagina>
   );

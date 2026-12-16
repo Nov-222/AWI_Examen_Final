@@ -5,7 +5,7 @@ import * as loginRepositorio from "../repositorios/loginRepositorio.js";
 const CLAVE_REFRESCO = "refresh_token";
 export const ANTICIPO_MS = 30_000; // se renueva 30 s antes de que venza
 
-function aSesion(respuesta) {
+export function aSesion(respuesta) {
   if (respuesta.refresh_token) sessionStorage.setItem(CLAVE_REFRESCO, respuesta.refresh_token);
   return {
     usuario: respuesta.usuario,
