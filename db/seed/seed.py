@@ -70,9 +70,15 @@ def main():
     cur.execute("SELECT max_platos_pedido FROM configuracion WHERE id = 1")
     max_platos = cur.fetchone()[0]
 
+    cur.execute("SELECT count(*) FROM pedido")
+    if cur.fetchone()[0] > 0 and os.environ.get("SEED_FORZAR") != "1":
+        print("La base ya tiene datos: no se carga nada. Para recargar: SEED_FORZAR=1")
+        conn.close()
+        return
+
     print("Vaciando tablas de volumen...")
-    cur.execute("TRUNCATE auditoria, detalle_pedido, pedido, disponibilidad_diaria, "
-                "identidad, usuario_rol, usuario RESTART IDENTITY")
+    cur.execute("TRUNCATE codigo_oauth, token_refresco, auditoria, detalle_pedido, pedido, "
+                "disponibilidad_diaria, identidad, usuario_rol, usuario RESTART IDENTITY")
 
     # ---------------- usuarios ----------------
     print("Usuarios...")
@@ -81,6 +87,7 @@ def main():
          ["administrador", "cocina", "finanzas", "cliente"]),
         ("Veronica", "Lara", "Pradel", "veronica@elcortijo.test", ["cocina"]),
         ("Aaron", "Cuellar", "Lara", "aaron@elcortijo.test", ["cocina"]),
+        ("Finanzas", "Prueba", None, "finanzas@elcortijo.test", ["finanzas"]),   # solo finanzas, para probar 403
     ]
     ID_ADMIN, IDS_COCINA = 1, [2, 3]
     usuarios, usuario_rol = [], []
@@ -198,7 +205,11 @@ def main():
         cur.execute(f"SELECT count(*) FROM {tabla}")
         print(f"  {tabla:<22}{cur.fetchone()[0]:>10}")
     conn.close()
-    print("Listo.")
+    print("Listo. Cuentas de prueba (clave: SEED_PASSWORD):")
+    print("  administrador  nancy@elcortijo.test   (tambien cocina, finanzas y cliente)")
+    print("  cocina         veronica@elcortijo.test, aaron@elcortijo.test")
+    print("  finanzas       finanzas@elcortijo.test")
+    print("  cliente        cliente1@example.com ... cliente100000@example.com")
 
 
 if __name__ == "__main__":
