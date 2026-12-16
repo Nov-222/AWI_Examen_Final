@@ -1,0 +1,3 @@
+.pagina { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1rem; }
+.pagina--centrada { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.pagina__estado { text-align: center; padding: 3rem 1rem; color: var(--color-suave); }

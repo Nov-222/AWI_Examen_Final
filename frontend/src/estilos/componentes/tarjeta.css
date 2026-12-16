@@ -1,0 +1,7 @@
+.tarjeta {
+  width: 100%; max-width: 24rem; padding: 1.5rem;
+  background: var(--color-superficie); border: 1px solid var(--color-borde); border-radius: var(--radio);
+  display: flex; flex-direction: column; gap: 0.75rem;
+}
+.tarjeta__titulo { margin: 0; font-size: 1.5rem; }
+.tarjeta__texto { margin: 0; color: var(--color-suave); }
