@@ -7,7 +7,7 @@ C:.
 |   ARTEFACTO.md
 |   ARTEFACTO_2.md
 |   docker-compose.yml
-|   Estructura.md
+|   Estrutura.md
 |   INFORME.md
 |   PENDIENTES.md
 |   REGLAS.md

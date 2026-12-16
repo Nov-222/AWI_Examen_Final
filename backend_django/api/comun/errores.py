@@ -37,3 +37,6 @@ PLATO_NO_ENCONTRADO = ("PLATO-01", "El plato no existe.")
 # HU-10
 LOCAL_YA_ABIERTO = ("LOC-01", "El local ya está abierto.")
 LOCAL_YA_CERRADO = ("LOC-02", "El local ya está cerrado.")
+
+# HU-12
+PORCIONES_BAJO_RESERVADAS = ("POR-01", "Las porciones totales no pueden ser menos que las ya reservadas.")
