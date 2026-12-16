@@ -141,7 +141,7 @@ frontend/
 - **Una prueba automática por regla**, llamada `test_rn_XX_<descripcion>`.
 - **Estados siempre en minúscula** y con guion bajo en la base de datos y en la API: `pendiente`, `en_preparacion`, `preparado`, `recogido`, `no_recogido`, `reembolsado`. El texto que ve el usuario lleva mayúscula inicial y espacios ("En preparación"). Estados del local: `abierto` y `cerrado`.
 - **Roles en minúscula** en la base de datos y en el token.
-- **Errores en JSON:** `{"code": "RN-05", "description": "texto claro"}`. Códigos de acceso: `AUTH-01` a `AUTH-04`; de formato: `VAL-01` y `VAL-02`.
+- **Errores en JSON:** `{"code": "RN-05", "description": "texto claro"}`. Códigos de acceso: `AUTH-01` a `AUTH-06`; de registro: `REG-01`; de perfil: `PERFIL-01`; de formato: `VAL-01` y `VAL-02`.
 - **Códigos HTTP:** 401 sin token válido; 403 sin permiso por rol o por propiedad; 404 si no existe; **422 cuando se viola una regla de negocio o una transición**, con el código de la regla en `code`.
 - **Listas:** parámetros `page`, `page_size`, `ordering` y los filtros de cada vista. Respuesta con `results`, `count`, `page` y `page_size`.
 - **Nombres:** archivos de Python en snake_case; de JavaScript en camelCase y componentes en PascalCase. Estilos con BEM, un bloque por archivo, sin estilos dentro de los componentes.
@@ -304,7 +304,7 @@ Reglas descartadas, que no se implementan: RN-06, RN-12 y RN-17.
 
 ## 12. Historias y trazabilidad
 
-Orden de desarrollo: HU-00 y HU-01 (terminadas), HU-02, HU-03, HU-16, HU-17, HU-11, HU-12, HU-10, HU-04 a HU-06, HU-08, HU-09, HU-07, HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
+Orden de desarrollo: HU-00, HU-01 y HU-02 (terminadas), HU-03, HU-16, HU-17, HU-11, HU-12, HU-10, HU-04 a HU-06, HU-08, HU-09, HU-07, HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
 
 Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de trazabilidad del informe.
 
@@ -312,7 +312,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 |---|---|---|---|---|---|
 | HU-00 (técnica) | Relacionada con E1: P7, P8, P9, P12, P13 y P14; E2: P2 y P8; E3: P3 y P7 | todos | (pendiente) | no aplica | `db/seed/seed.py` (verifica coherencia al terminar) |
 | HU-01 | Relacionada con E1: P11; E3: P2 | todos | (pendiente) | `POST /api/auth/login`, `POST /api/auth/refresh`, `POST /api/auth/canjear-codigo`, `GET /api/auth/oauth/<proveedor>/login`, `GET /api/auth/oauth/<proveedor>/callback` | `backend_django/api/tests/` (test_login, test_oauth, test_refresco, test_tokens) |
-| HU-02 | Relacionada con E1: P2 y P11; E3: P2 y P10 | cliente | | | |
+| HU-02 | Relacionada con E1: P2 y P11; E3: P2 y P10 | cliente | (pendiente) | `POST /api/auth/registro`, `PATCH /api/cuenta/perfil` | `backend_django/api/tests/` (test_registro, test_perfil) |
 | HU-03 | Relacionada con E3: P2 y P10 | todos | | | |
 | HU-04 | E1: P2, P4 y P11; E2: P6 y P9 | cliente, RN-04, RN-13 | | | |
 | HU-05 | E1: P2; E2: P7; E3: P8 | cliente, RN-01, RN-05 | | | |
@@ -334,7 +334,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker) y HU-01 (ingreso). **Sigue:** HU-02 y HU-03.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker) HU-01 (ingreso) y HU-02 (registro y completar perfil). **Sigue:** HU-03.
 
 **Avisos conocidos**
 
@@ -342,6 +342,8 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 - **Documentación por actualizar:** el diagrama y `Base_de_Datos.md` deben incluir `token_refresco` y `codigo_oauth`; `Decision_Generacion_De_Datos.md` debe decir que esas dos tablas quedan vacías en el seed; el seed incluye el usuario `finanzas@elcortijo.test`.
 - **Token de refresco** en `sessionStorage` (el de acceso, en memoria). Es una decisión de simplicidad: dejarla escrita en `Decision_Autenticacion.md` como alternativa descartada la cookie `HttpOnly`.
 - Las filas vencidas de `token_refresco` no se purgan.
+- **Perfil incompleto:** las HU de pedidos (HU-04 a HU-07) deben llamar a `cuenta_servicio.exigir_perfil_completo(request.usuario_id)` en su servicio; sin eso, un cliente sin teléfono podría pedir llamando a la API directamente. Las rutas con sesión usan `@requiere_sesion(roles=[...])` de `comun/autenticacion.py`.
+- **Mensajes con acento:** los mensajes de error de HU-01 están sin acentos y los de HU-02 con acentos. Conviene unificarlos (cambio de texto en `errores.py`).
 - El frontend se verificó con `npm run build` y pruebas temporales; no hay pruebas guardadas en el repositorio.
 - El ingreso con Google y GitHub depende de las claves de la sección 2. Su prueba con un navegador real debe hacerse al levantar el sistema.
 
@@ -437,6 +439,36 @@ Plantilla:
   - Las claves se verifican con los hashers de Django; seed.py genera pbkdf2_sha256 compatible
   - Frontend: React con Vite, JavaScript, react-router-dom y CSS plano con BEM; sin otras librerías. En desarrollo fuera de Docker, Vite reenvía /api a Django; dentro de Docker lo hace nginx
   - RutaProtegida admite `roles` para las vistas por rol de las HU siguientes; la autorización real sigue en cada endpoint
+
+### HU-02: Registrarse como cliente
+- Estado: terminada
+- Rama y PR: feat/hu-02-registro, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_django/api/comun/autenticacion.py (nuevo): decorador `requiere_sesion(roles)`
+  - backend_django/api/comun/validaciones.py (nuevo): formato de registro y de perfil
+  - backend_django/api/comun/perfil.py (nuevo): `perfil_completo()` y `datos_usuario()`
+  - backend_django/api/comun/errores.py (cambiado): + SESION_INVALIDA (AUTH-05), SIN_PERMISO (AUTH-06), CORREO_REPETIDO (REG-01), PERFIL_INCOMPLETO (PERFIL-01)
+  - backend_django/api/servicios/login_servicio.py (cambiado): usa `datos_usuario()` de comun/perfil.py; el usuario de la sesión ahora incluye `apellido_paterno`
+  - backend_django/api/repositorios/cuenta_repositorio.py, servicios/cuenta_servicio.py, rutas/cuenta_rutas.py (nuevos)
+  - backend_django/api/tests/test_registro.py y test_perfil.py (nuevos)
+  - frontend/src/repositorios/cuentaRepositorio.js, servicios/cuentaServicio.js, utilidades/validacionesCuenta.js (nuevos)
+  - frontend/src/paginas/registro/Registro.jsx y CompletarPerfil.jsx; rutas/modulos/registroRutas.jsx (nuevos)
+  - frontend/src/servicios/loginServicio.js (cambiado): `aSesion` se exporta; contextos/SesionContexto.jsx (cambiado): + `registrar` y `actualizarUsuario`; rutas/RutaProtegida.jsx (cambiado): lleva a /completar-perfil al cliente sin teléfono; paginas/login/Ingreso.jsx (cambiado): enlace "Crear cuenta"
+- Funciones y endpoints:
+  - cuenta_servicio.py: registrar_cliente(), completar_perfil(), exigir_perfil_completo()
+  - POST /api/auth/registro: público; {nombre, apellido_paterno, apellido_materno?, email, telefono, nit?, password}; 201 con la misma sesión que el login; 400 VAL-02 formato; 409 REG-01 correo repetido. El rol siempre es `cliente`: el cuerpo no puede traer roles ni otros campos
+  - PATCH /api/cuenta/perfil: rol cliente; {telefono, apellido_paterno?}; 200 con {usuario}; 400 VAL-02; 401 AUTH-05; 403 AUTH-06. Solo modifica la cuenta del token
+  - Frontend: rutas /registro (pública) y /completar-perfil (protegida, rol cliente)
+- Pruebas: backend_django/api/tests/test_registro.py (9) y test_perfil.py (10); en total 47 pruebas en la suite. Además se probó a mano en PostgreSQL 16 con el seed (registro, correo repetido sin distinguir mayúsculas, ingreso con Google sin apellido, completar perfil, personal de cocina con 403). El frontend se verificó con `npm run build` y 11 pruebas temporales en jsdom (no guardadas)
+- Decisiones o supuestos (no vienen de entrevistas):
+  - Tras registrarse, el cliente queda con la sesión iniciada
+  - Contraseña: mínimo 8 caracteres, sin más reglas
+  - Teléfono: 8 dígitos que empiezan con 6 o 7; se guarda sin espacios ni guiones
+  - Perfil completo = teléfono y apellido paterno. Quien entra por Google o GitHub sin apellido lo completa junto con el teléfono
+  - El correo se guarda en minúsculas y no distingue mayúsculas al buscar; repetido responde 409 REG-01 (no es una regla RN-xx)
+  - Un solo apellido materno y NIT opcionales; no se usan en el sistema
+  - El bloqueo por perfil incompleto vive en el servidor (`exigir_perfil_completo`) y en la ruta del frontend; el personal (cocina, finanzas) no es redirigido a completar perfil
+  - Sin cambio de esquema ni de permisos de base de datos
 
 ## 15. Al terminar cada HU
 
