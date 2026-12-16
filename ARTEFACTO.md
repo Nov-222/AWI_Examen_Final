@@ -141,7 +141,7 @@ frontend/
 - **Una prueba automática por regla**, llamada `test_rn_XX_<descripcion>`.
 - **Estados siempre en minúscula** y con guion bajo en la base de datos y en la API: `pendiente`, `en_preparacion`, `preparado`, `recogido`, `no_recogido`, `reembolsado`. El texto que ve el usuario lleva mayúscula inicial y espacios ("En preparación"). Estados del local: `abierto` y `cerrado`.
 - **Roles en minúscula** en la base de datos y en el token.
-- **Errores en JSON:** `{"code": "RN-05", "description": "texto claro"}`. Códigos de acceso: `AUTH-01` a `AUTH-06`; de registro: `REG-01`; de perfil: `PERFIL-01`; de formato: `VAL-01` y `VAL-02`; de pedidos: `PED-01` (plato inexistente, 404).
+- **Errores en JSON:** `{"code": "RN-05", "description": "texto claro"}`. Códigos de acceso: `AUTH-01` a `AUTH-06`; de registro: `REG-01`; de perfil: `PERFIL-01`; de formato: `VAL-01` y `VAL-02`; de pedidos: `PED-01` (plato inexistente, 404), `PED-02` (pedido de otro cliente, 403) y `PED-03` (pedido inexistente, 404).
 - **Códigos HTTP:** 401 sin token válido; 403 sin permiso por rol o por propiedad; 404 si no existe; **422 cuando se viola una regla de negocio o una transición**, con el código de la regla en `code`.
 - **Listas:** parámetros `page`, `page_size`, `ordering` y los filtros de cada vista. Respuesta con `results`, `count`, `page` y `page_size`.
 - **Nombres:** archivos de Python en snake_case; de JavaScript en camelCase y componentes en PascalCase. Estilos con BEM, un bloque por archivo, sin estilos dentro de los componentes.
@@ -304,7 +304,7 @@ Reglas descartadas, que no se implementan: RN-06, RN-12 y RN-17.
 
 ## 12. Historias y trazabilidad
 
-Orden de desarrollo: HU-00 a HU-05 (terminadas; HU-04 y HU-05 se adelantaron), HU-06, HU-16, HU-17, HU-11, HU-12, HU-10, HU-08, HU-09, HU-07, HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
+Orden de desarrollo: HU-00 a HU-05 (terminadas; HU-04 y HU-05 se adelantaron), HU-06, HU-16, HU-17, HU-11, HU-12, HU-10, HU-08, HU-09, HU-07 (adelantada: se hizo justo después de HU-06), HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
 
 Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de trazabilidad del informe.
 
@@ -317,7 +317,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-04 | E1: P2, P4 y P11; E2: P6 y P9 | cliente, RN-04, RN-13 | (pendiente) | `GET /api/menu` | `backend_django/api/tests/test_menu.py` |
 | HU-05 | E1: P2; E2: P7; E3: P8 | cliente, RN-01, RN-05 | (pendiente) | `GET /api/menu` (campos nuevos) | `backend_django/api/tests/test_carrito.py` |
 | HU-06 | E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9 | cliente, RN-02, 04, 05, 13, 14 | (pendiente) | `POST /api/pedidos` | `backend_django/api/tests/test_pedido.py` |
-| HU-07 | Relacionada con E1: P11; E3: P2 | cliente | | | |
+| HU-07 | Relacionada con E1: P11; E3: P2 | cliente | (pendiente) | `GET /api/mis-pedidos`, `GET /api/mis-pedidos/<id>` | `backend_django/api/tests/test_historial.py` |
 | HU-08 | E1: P3; E2: P1 y P3; E3: P1 y P2 | cocina | | | |
 | HU-09 | E2: P1, P3 y P5; E3: P1 y P2 | cocina, RN-01, 10, 16 | | | |
 | HU-10 | E1: P4 y P8; E3: P5 | cocina, RN-07, 08, 09, 13 | | | |
@@ -334,7 +334,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil) HU-03 (mi cuenta y cierre de sesión) HU-04 (menú) y HU-05 (carrito). **En curso:** HU-06 (finalizar la compra): código escrito, falta ejecutar sus pruebas en Docker y probarla en el navegador. **Sigue:** HU-16, HU-17, HU-11, HU-12 y HU-10.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil) HU-03 (mi cuenta y cierre de sesión) HU-04 (menú) y HU-05 (carrito). **En curso:** HU-06 (finalizar la compra) y HU-07 (historial de compras): código escrito, falta ejecutar sus pruebas en Docker (`test_pedido.py`, `test_historial.py`) y probarlas en el navegador. **Sigue:** HU-16, HU-17, HU-11, HU-12 y HU-10.
 
 **Avisos conocidos**
 
@@ -532,7 +532,7 @@ Plantilla:
 - Rama y PR: feat/hu-06-compra, #(pendiente)
 - Archivos creados o cambiados:
   - backend_django/api/: models/pedido.py (+1 línea en models/__init__.py), repositorios/pedido_repositorio.py, servicios/pedido_servicio.py, rutas/pedido_rutas.py, tests/test_pedido.py (nuevos); reglas.py (funciones `exigir_*`) y comun/errores.py (`PLATO_INEXISTENTE`) (cambiados)
-  - frontend/src/: repositorios/pedidoRepositorio.js, servicios/pedidoServicio.js, paginas/pedido/PedidoConfirmado.jsx, rutas/modulos/pedidoRutas.jsx, estilos/paginas/pedido.css (+1 @import) (nuevos); paginas/carrito/Carrito.jsx (cambiado: botón "Confirmar y pagar")
+  - frontend/src/: repositorios/pedidoRepositorio.js, servicios/pedidoServicio.js, paginas/pedido/PedidoConfirmado.jsx, rutas/modulos/pedidoRutas.jsx, estilos/paginas/pedido.css (+1 @import) (nuevos); paginas/carrito/Carrito.jsx (cambiado: botón "Confirmar y pagar"), contextos/useCarrito.js (cambiado: `vaciar()`)
 - Funciones y endpoints:
   - pedido_servicio.crear_pedido(): una transacción que valida las reglas, crea el pedido y sus líneas y reserva las porciones
   - POST /api/pedidos: rol cliente; cuerpo `{platos: [{plato_id, cantidad}], modificaciones, hora_recojo: "HH:MM"}`; 201 con id, estado, pagado, hora_recojo, modificaciones, total y platos; 400 VAL-02; 401; 403 AUTH-06 o PERFIL-01; 404 PED-01; 422 con `code` RN-13, RN-04, RN-02, RN-05 o RN-14 (en ese orden)
@@ -544,8 +544,33 @@ Plantilla:
   - La hora de recojo llega como "HH:MM" de hoy en La Paz; el servidor arma la fecha. Debe ser 30 minutos o más después del momento de la compra, medido con segundos
   - El total se calcula al responder y no se guarda; cada línea guarda el `precio_unitario` vigente
   - Con éxito, React vacía el carrito y va a una pantalla provisional `/pedido-confirmado`. Cuando exista HU-07 (historial), ir allí. Si el servidor rechaza la compra, el carrito queda igual y se muestra el mensaje
+  - El carrito se vacía con `vaciar()` de `useCarrito`, que guarda en `sessionStorage` en el acto. Cambiar solo el estado no basta: al navegar, la página se desmonta antes de que el efecto guarde y el carrito vuelve a leerse lleno. Excepción a "no editar existentes"
   - `POST /api/pedidos` usa la ruta `pedidos`; HU-07 debe agregar el GET en esa misma ruta (despachando por método) o usar otra
   - Un plato que no existe responde 404 `PED-01`; el máximo de 50 platos distintos y de 1000 unidades por línea es solo un límite de formato
+
+### HU-07: Ver mi historial de compras
+- Estado: implementada; falta ejecutar `test_historial.py` en Docker y probarla como cliente y como otro rol (403)
+- Rama y PR: feat/hu-07-historial, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_django/api/: repositorios/historial_repositorio.py, servicios/historial_servicio.py, rutas/historial_rutas.py, tests/test_historial.py (nuevos); comun/errores.py (cambiado: +`PEDIDO_AJENO` y `PEDIDO_INEXISTENTE`)
+  - frontend/src/: repositorios/historialRepositorio.js, servicios/historialServicio.js, paginas/historial/MisPedidos.jsx, rutas/modulos/historialRutas.jsx, configuracion/estadosPedido.js, utilidades/formatoPedido.js, estilos/paginas/historial.css (nuevos)
+  - Cambiados: estilos/index.css (+1 @import), configuracion/vistasPorRol.js ("Mis pedidos" es un enlace), paginas/carrito/Carrito.jsx (al comprar va a `/mis-pedidos`)
+- Funciones y endpoints:
+  - historial_servicio.listar_mis_pedidos(): pedidos del usuario autenticado, con sus platos, modificaciones, hora de recojo y total calculado
+  - historial_servicio.ver_pedido(): un pedido; 403 si es de otro cliente
+  - GET /api/mis-pedidos: rol cliente; `estado`, `ordering` (-creado_en, creado_en), `page`, `page_size` (máx. 50); 200 con results, count, page, page_size; cada pedido trae id, estado, pagado, creado_en, fecha_recojo, hora_recojo, modificaciones, total y platos; 400 VAL-02; 401; 403 AUTH-06 o PERFIL-01
+  - GET /api/mis-pedidos/<id>: rol cliente; 200 con el mismo formato; 401; 403 `PED-02` si el pedido es de otro cliente, o AUTH-06 / PERFIL-01; 404 `PED-03`
+- Reglas implementadas: ninguna RN (la HU no tiene reglas de negocio); el acceso por propiedad se resuelve en `historial_servicio.ver_pedido()`
+- Pruebas: test_historial.py (15)
+- Decisiones o supuestos (no vienen de entrevistas):
+  - Se usó la ruta `mis-pedidos` en archivos nuevos, en lugar de agregar el GET a `pedidos`: así no se edita `pedido_rutas.py` y `test_solo_acepta_post` de HU-06 sigue valiendo
+  - El historial se vuelve a pedir cada 5 segundos para que el estado cambie sin recargar (igual que el menú, sin WebSockets)
+  - Las fechas se entregan en hora de La Paz: `creado_en` con desplazamiento (-04:00), `fecha_recojo` (YYYY-MM-DD) y `hora_recojo` (HH:MM). React solo recorta el texto
+  - Más recientes primero por defecto; filtro opcional por estado; 10 pedidos por página
+  - Consultar un pedido que no existe responde 404 `PED-03` y uno ajeno 403 `PED-02`; esa diferencia permite saber que el id existe, pero es lo que pide la historia
+  - El detalle `GET /api/mis-pedidos/<id>` existe por el criterio de 403, pero React no lo usa: la lista ya trae todo
+  - `paginas/pedido/PedidoConfirmado.jsx` y su ruta quedaron sin uso (el carrito ya no navega allí); se pueden borrar en un commit aparte
+  - Desde el carrito se llega con `state.pedidoNuevo`, que muestra un aviso de confirmación en el historial
 
 ## 15. Al terminar cada HU
 

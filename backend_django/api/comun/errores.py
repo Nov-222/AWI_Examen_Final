@@ -23,3 +23,7 @@ PERFIL_INCOMPLETO = ("PERFIL-01", "Completa tu teléfono para poder usar el sist
 
 # HU-06 (las reglas RN-xx responden con su propio codigo, definido en reglas.py)
 PLATO_INEXISTENTE = ("PED-01", "Uno de los platos del pedido ya no existe. Quítalo del carrito.")
+
+# HU-07
+PEDIDO_AJENO = ("PED-02", "Este pedido no es tuyo.")
+PEDIDO_INEXISTENTE = ("PED-03", "El pedido no existe.")
