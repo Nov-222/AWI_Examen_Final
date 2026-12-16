@@ -106,3 +106,19 @@ CREATE INDEX idx_auditoria_fecha          ON auditoria (fecha DESC);            
 CREATE INDEX idx_auditoria_pedido         ON auditoria (pedido_id);
 CREATE INDEX idx_auditoria_usuario_fecha  ON auditoria (usuario_id, fecha DESC);
 CREATE INDEX idx_auditoria_accion         ON auditoria (accion);
+
+-- Acceso (HU-01). Solo las usa Django: sesiones de refresco y codigos de un solo uso de Google/GitHub.
+CREATE TABLE token_refresco (
+    jti         varchar(36) PRIMARY KEY,
+    usuario_id  bigint      NOT NULL REFERENCES usuario(id),
+    expira_en   timestamptz NOT NULL,
+    revocado    boolean     NOT NULL DEFAULT false
+);
+
+CREATE TABLE codigo_oauth (
+    codigo_hash  char(64)    PRIMARY KEY,   -- SHA-256 del codigo
+    usuario_id   bigint      NOT NULL REFERENCES usuario(id),
+    expira_en    timestamptz NOT NULL
+);
+
+CREATE INDEX idx_token_refresco_usuario ON token_refresco (usuario_id);

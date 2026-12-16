@@ -10,4 +10,7 @@ psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<-E
     GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO ${DJANGO_DB_USER};
 
     GRANT SELECT ON ALL TABLES IN SCHEMA public TO ${FLASK_DB_USER};
+
+    -- Sesiones y codigos de acceso: Flask no necesita verlos.
+    REVOKE ALL ON token_refresco, codigo_oauth FROM ${FLASK_DB_USER};
 EOSQL
