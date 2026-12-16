@@ -285,11 +285,11 @@ Si no actualiza ninguna fila, no alcanza y se rechaza con RN-14.
 
 | RN | Regla | Dónde se valida | Respuesta de la API | Prueba |
 |---|---|---|---|---|
-| RN-01 | Un pedido solo admite modificaciones al crearlo | | | |
-| RN-02 | El administrador define el máximo de platos por pedido | | | |
+| RN-01 | Un pedido solo admite modificaciones al crearlo | Carrito: un solo texto (`paginas/carrito/Carrito.jsx`). Servidor: pendiente (HU-06) | pendiente (HU-06) | pendiente (HU-06) |
+| RN-02 | El administrador define el máximo de platos por pedido | `configuracion`; se entrega en `GET /api/menu`. Rechazo: pendiente (HU-06) | `max_platos_pedido` | `tests/test_carrito.py::test_rn_02_el_menu_entrega_el_maximo_configurado` |
 | RN-03 | Solo cocina o administrador habilitan o deshabilitan platos | | | |
 | RN-04 | Un plato deshabilitado no se puede pedir; lo ya confirmado continúa | `api/reglas.py::plato_se_puede_pedir` | En el menú: 200 con `se_puede_agregar: false`. Rechazo 422: pendiente (HU-06) | `tests/test_menu.py::test_rn_04_un_plato_deshabilitado_no_se_puede_agregar` |
-| RN-05 | La hora de recojo es al menos 30 minutos después de crear el pedido | | | |
+| RN-05 | La hora de recojo es al menos 30 minutos después de crear el pedido | `api/reglas.py::hora_minima_recojo` | `hora_minima_recojo`; rechazo 422 pendiente (HU-06) | `tests/test_carrito.py::test_rn_05_...` |
 | RN-07 | No se cierra el local con pedidos `pendiente` o `en_preparacion` | | | |
 | RN-08 | Al cerrar el local, los `preparado` pasan a `no_recogido` | | | |
 | RN-09 | Al abrir el local, los platos deshabilitados siguen así hasta confirmarlo | | | |
@@ -304,7 +304,7 @@ Reglas descartadas, que no se implementan: RN-06, RN-12 y RN-17.
 
 ## 12. Historias y trazabilidad
 
-Orden de desarrollo: HU-00 a HU-04 (terminadas; HU-04 se adelantó), HU-16, HU-17, HU-11, HU-12, HU-10, HU-05, HU-06, HU-08, HU-09, HU-07, HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
+Orden de desarrollo: HU-00 a HU-05 (terminadas; HU-04 y HU-05 se adelantaron), HU-06, HU-16, HU-17, HU-11, HU-12, HU-10, HU-08, HU-09, HU-07, HU-19, HU-13, HU-14, HU-18, HU-20, HU-15, y el despliegue. Flask se crea con la primera HU que lo necesita (HU-13).
 
 Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de trazabilidad del informe.
 
@@ -315,7 +315,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-02 | Relacionada con E1: P2 y P11; E3: P2 y P10 | cliente | (pendiente) | `POST /api/auth/registro`, `PATCH /api/cuenta/perfil` | `backend_django/api/tests/` (test_registro, test_perfil) |
 | HU-03 | Relacionada con E3: P2 y P10 | todos | (pendiente) | `GET /api/cuenta`, `POST /api/auth/logout` | `backend_django/api/tests/test_sesion.py` |
 | HU-04 | E1: P2, P4 y P11; E2: P6 y P9 | cliente, RN-04, RN-13 | (pendiente) | `GET /api/menu` | `backend_django/api/tests/test_menu.py` |
-| HU-05 | E1: P2; E2: P7; E3: P8 | cliente, RN-01, RN-05 | | | |
+| HU-05 | E1: P2; E2: P7; E3: P8 | cliente, RN-01, RN-05 | (pendiente) | `GET /api/menu` (campos nuevos) | `backend_django/api/tests/test_carrito.py` |
 | HU-06 | E1: P4, P5, P8 y P9; E2: P2, P8 y P10; E3: P8 y P9 | cliente, RN-02, 04, 05, 13, 14 | | | |
 | HU-07 | Relacionada con E1: P11; E3: P2 | cliente | | | |
 | HU-08 | E1: P3; E2: P1 y P3; E3: P1 y P2 | cocina | | | |
@@ -334,7 +334,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil) HU-03 (mi cuenta y cierre de sesión) y HU-04 (menú). **Sigue:** HU-16, HU-17, HU-11, HU-12, HU-10, HU-05 y HU-06.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil) HU-03 (mi cuenta y cierre de sesión) HU-04 (menú) y HU-05 (carrito). **Sigue:** HU-06, HU-16, HU-17, HU-11, HU-12 y HU-10.
 
 **Avisos conocidos**
 
@@ -507,6 +507,24 @@ Plantilla:
   - Con el local cerrado no se muestran las porciones
   - Un plato sin fila de disponibilidad hoy se muestra como agotado
   - El botón para agregar al carrito se crea en HU-05 y usa `se_puede_agregar`
+
+### HU-05: Armar el carrito
+- Estado: terminada
+- Rama y PR: feat/hu-05-carrito, #(pendiente)
+- Archivos creados o cambiados:
+  - frontend/src/: repositorios/carritoRepositorio.js, servicios/carritoServicio.js, contextos/useCarrito.js, componentes/Cantidad.jsx, paginas/carrito/Carrito.jsx, rutas/modulos/carritoRutas.jsx, estilos/paginas/carrito.css, estilos/componentes/cantidad.css (nuevos)
+  - Cambiados: paginas/menu/Menu.jsx, servicios/menuServicio.js (verMenuCompleto), configuracion/vistasPorRol.js, estilos/index.css, estilos/paginas/menu.css
+  - backend_django/api/: reglas.py, repositorios/menu_repositorio.py, servicios/menu_servicio.py (cambiados); tests/test_carrito.py (nuevo)
+- Funciones y endpoints:
+  - reglas.hora_minima_recojo(); menu_servicio.hora_minima_de_hoy()
+  - GET /api/menu agrega max_platos_pedido y hora_minima_recojo ("HH:MM" en La Paz o null)
+- Reglas: RN-05 (hora mínima) y RN-02 (máximo) se avisan; el rechazo de RN-01, 02, 04, 05, 13 y 14 es de HU-06
+- Pruebas: test_carrito.py (3)
+- Decisiones o supuestos (no vienen de entrevistas):
+  - El carrito se guarda en sessionStorage por usuario; se borra al cerrar sesión
+  - El recojo es el mismo día
+  - Modificaciones: máximo 300 caracteres
+  - Las advertencias no bloquean el carrito
 
 ## 15. Al terminar cada HU
 
