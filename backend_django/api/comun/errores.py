@@ -31,6 +31,9 @@ PEDIDO_INEXISTENTE = ("PED-03", "El pedido no existe.")
 # HU-09
 TRANSICION_INVALIDA = ("PED-04", "El pedido no puede pasar a ese estado. Revisa su estado actual.")
 
+# HU-11
+PLATO_NO_ENCONTRADO = ("PLATO-01", "El plato no existe.")
+
 # HU-10
 LOCAL_YA_ABIERTO = ("LOC-01", "El local ya está abierto.")
 LOCAL_YA_CERRADO = ("LOC-02", "El local ya está cerrado.")
