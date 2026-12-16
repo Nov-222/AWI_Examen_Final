@@ -141,7 +141,7 @@ frontend/
 - **Una prueba automática por regla**, llamada `test_rn_XX_<descripcion>`.
 - **Estados siempre en minúscula** y con guion bajo en la base de datos y en la API: `pendiente`, `en_preparacion`, `preparado`, `recogido`, `no_recogido`, `reembolsado`. El texto que ve el usuario lleva mayúscula inicial y espacios ("En preparación"). Estados del local: `abierto` y `cerrado`.
 - **Roles en minúscula** en la base de datos y en el token.
-- **Errores en JSON:** `{"code": "RN-05", "description": "texto claro"}`. Códigos de acceso: `AUTH-01` a `AUTH-06`; de registro: `REG-01`; de perfil: `PERFIL-01`; de formato: `VAL-01` y `VAL-02`; de pedidos: `PED-01` (plato inexistente, 404), `PED-02` (pedido de otro cliente, 403) y `PED-03` (pedido inexistente, 404).
+- **Errores en JSON:** `{"code": "RN-05", "description": "texto claro"}`. Códigos de acceso: `AUTH-01` a `AUTH-06`; de registro: `REG-01`; de perfil: `PERFIL-01`; de formato: `VAL-01` y `VAL-02`; de pedidos: `PED-01` (plato inexistente, 404), `PED-02` (pedido de otro cliente, 403) y `PED-03` (pedido inexistente, 404); de platos: `PLATO-01` (plato inexistente, 404).
 - **Códigos HTTP:** 401 sin token válido; 403 sin permiso por rol o por propiedad; 404 si no existe; **422 cuando se viola una regla de negocio o una transición**, con el código de la regla en `code`.
 - **Listas:** parámetros `page`, `page_size`, `ordering` y los filtros de cada vista. Respuesta con `results`, `count`, `page` y `page_size`.
 - **Nombres:** archivos de Python en snake_case; de JavaScript en camelCase y componentes en PascalCase. Estilos con BEM, un bloque por archivo, sin estilos dentro de los componentes.
@@ -287,8 +287,8 @@ Si no actualiza ninguna fila, no alcanza y se rechaza con RN-14.
 |---|---|---|---|---|
 | RN-01 | Un pedido solo admite modificaciones al crearlo | Carrito: un solo texto (`paginas/carrito/Carrito.jsx`). Servidor: se guardan solo en `POST /api/pedidos`; ningún endpoint las cambia (`api/reglas.py`, `MAX_CARACTERES_MODIFICACIONES`) | 400 `VAL-02` si pasan de 300 caracteres; 422 `RN-01` si cocina intenta cambiarlas | `tests/test_pedido.py::test_rn_01_las_modificaciones_se_guardan_al_crear_y_tienen_limite`, `tests/test_estado.py::test_rn_01_no_se_cambian_las_modificaciones_de_un_pedido_enviado` |
 | RN-02 | El administrador define el máximo de platos por pedido | `configuracion`; se entrega en `GET /api/menu`. Rechazo: `api/reglas.py::exigir_maximo_de_platos` | `max_platos_pedido`; rechazo 422 `RN-02` | `tests/test_carrito.py::test_rn_02_el_menu_entrega_el_maximo_configurado`, `tests/test_pedido.py::test_rn_02_mas_platos_que_el_maximo_responde_422` |
-| RN-03 | Solo cocina o administrador habilitan o deshabilitan platos | | | |
-| RN-04 | Un plato deshabilitado no se puede pedir; lo ya confirmado continúa | `api/reglas.py::plato_se_puede_pedir` | En el menú: 200 con `se_puede_agregar: false`. Al comprar: 422 `RN-04` (`api/reglas.py::exigir_plato_pedible`) | `tests/test_menu.py::test_rn_04_un_plato_deshabilitado_no_se_puede_agregar`, `tests/test_pedido.py::test_rn_04_un_plato_deshabilitado_responde_422` |
+| RN-03 | Solo cocina o administrador habilitan o deshabilitan platos | `api/reglas.py::ROLES_QUE_GESTIONAN_PLATOS`, que exigen las rutas de `rutas/plato_rutas.py` con `@requiere_sesion` | 403 `AUTH-06` a otros roles; 401 sin sesión | `tests/test_plato.py::test_rn_03_cocina_y_administrador_cambian_el_estado_de_un_plato`, `tests/test_plato.py::test_rn_03_otros_roles_reciben_403_y_sin_sesion_401` |
+| RN-04 | Un plato deshabilitado no se puede pedir; lo ya confirmado continúa | `api/reglas.py::plato_se_puede_pedir` | En el menú: 200 con `se_puede_agregar: false`. Al comprar: 422 `RN-04` (`api/reglas.py::exigir_plato_pedible`) | `tests/test_menu.py::test_rn_04_un_plato_deshabilitado_no_se_puede_agregar`, `tests/test_pedido.py::test_rn_04_un_plato_deshabilitado_responde_422`, `tests/test_plato.py::test_rn_04_un_plato_deshabilitado_se_ve_en_el_menu_y_no_se_puede_pedir`, `tests/test_plato.py::test_rn_04_los_pedidos_ya_confirmados_continuan` |
 | RN-05 | La hora de recojo es al menos 30 minutos después de crear el pedido | `api/reglas.py::hora_minima_recojo` | `hora_minima_recojo`; al comprar: 422 `RN-05` (`api/reglas.py::exigir_hora_de_recojo`) | `tests/test_carrito.py::test_rn_05_...`, `tests/test_pedido.py::test_rn_05_rechaza_recojo_antes_de_30_minutos` |
 | RN-07 | No se cierra el local con pedidos `pendiente` o `en_preparacion` | `api/reglas.py::exigir_sin_pedidos_en_curso` | 422 `RN-07` con la cantidad | `tests/test_local.py::test_rn_07_no_se_cierra_con_pedidos_sin_terminar` |
 | RN-08 | Al cerrar el local, los `preparado` pasan a `no_recogido` | `api/servicios/local_servicio.py::cerrar` (`ESTADO_AL_CERRAR` en reglas.py) | 200 con `no_recogidos` | `tests/test_local.py::test_rn_08_al_cerrar_los_preparados_pasan_a_no_recogido` |
@@ -321,7 +321,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 | HU-08 | E1: P3; E2: P1 y P3; E3: P1 y P2 | cocina | (pendiente) | `GET /api/cocina/pedidos`, `GET /api/cocina/pedidos/<id>` | `backend_django/api/tests/test_cocina.py` |
 | HU-09 | E2: P1, P3 y P5; E3: P1 y P2 | cocina, RN-01, 10, 16 | (pendiente) | `PATCH /api/cocina/pedidos/<id>/estado` | `backend_django/api/tests/test_estado.py` |
 | HU-10 | E1: P4 y P8; E3: P5 | cocina, RN-07, 08, 09, 13 | (pendiente) | `GET /api/cocina/local`, `POST /api/cocina/local/abrir`, `POST /api/cocina/local/cerrar` | `backend_django/api/tests/test_local.py` |
-| HU-11 | E2: P6 y P9 | cocina, RN-03, RN-04 | | | |
+| HU-11 | E2: P6 y P9 | cocina, RN-03, RN-04 | (pendiente) | `GET /api/cocina/platos`, `PATCH /api/cocina/platos/<id>` | `backend_django/api/tests/test_plato.py` |
 | HU-12 | Relacionada con E1: P7; E2: P2, P6 y P8 | cocina, RN-14, RN-15 | | | |
 | HU-13 | Relacionada con E1: P8 y P13 | finanzas | | | |
 | HU-14 | E1: P8 y P13 | finanzas | | | |
@@ -334,7 +334,7 @@ Completa `Issue`, `Endpoint` y `Prueba` al terminar cada HU. Es la tabla de traz
 
 ## 13. Estado actual y avisos
 
-**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-09 (cambiar estado): código escrito, falta probarla en Docker. HU-10 (abrir y cerrar el local): código escrito, falta probarla en Docker. **Sigue:** HU-11, HU-12, HU-16 y HU-17.
+**Terminado:** documentación (reglas, historias, diagramas, decisiones), HU-00 (base de datos, datos de volumen y Docker), HU-01 (ingreso), HU-02 (registro y completar perfil), HU-03 (mi cuenta y cierre de sesión), HU-04 (menú), HU-05 (carrito), HU-06 (finalizar la compra) y HU-07 (historial de compras); las 93 pruebas de Django pasan. **En curso:** HU-08 (pedidos en cocina): código escrito, falta ejecutar `test_cocina.py` en Docker y probarla en el navegador como cocina y como cliente (403). HU-09 (cambiar estado): código escrito, falta probarla en Docker. HU-10 (abrir y cerrar el local): código escrito, falta probarla en Docker. HU-11 (habilitar y deshabilitar platos): código escrito, falta ejecutar `test_plato.py` y probarla en el navegador como cocina y como cliente (403). **Sigue:** HU-12, HU-16 y HU-17.
 
 **Avisos conocidos**
 
@@ -630,6 +630,27 @@ Plantilla:
   - Los platos deshabilitados se habilitan solo si se marcan al abrir
   - Pendiente: el tablero de cocina solo muestra pedidos de hoy; un pedido atrasado bloquearía el cierre sin verse
   - Pendiente: una compra simultánea al cierre podría aceptarse; `pedido_servicio` no bloquea la fila de configuracion
+
+### HU-11: Habilitar y deshabilitar platos
+- Estado: implementada; falta ejecutar `test_plato.py` y probarla como cocina y como cliente (403)
+- Rama y PR: feat/hu-11-platos, #(pendiente)
+- Archivos creados o cambiados:
+  - backend_django/api/: repositorios/plato_repositorio.py, servicios/plato_servicio.py, rutas/plato_rutas.py, tests/test_plato.py (nuevos); reglas.py y comun/errores.py (solo añadidos)
+  - frontend/src/: repositorios/platoRepositorio.js, servicios/platoServicio.js, paginas/cocina/Platos.jsx, rutas/modulos/platoRutas.jsx (nuevos); configuracion/vistasPorRol.js ("Platos" es un enlace) y estilos/paginas/cocina.css (solo añadidos)
+- Funciones y endpoints:
+  - plato_servicio.listar(), plato_servicio.cambiar_habilitado()
+  - GET /api/cocina/platos: roles cocina y administrador; `nombre`, `habilitado` (true o false), `page` y `page_size` (20 por defecto, máx. 50); 200 con results (id, nombre, descripcion, precio, habilitado), count, page y page_size; ordenados por nombre; 400 VAL-02; 401; 403 AUTH-06
+  - PATCH /api/cocina/platos/<id>: roles cocina y administrador; `{habilitado: true|false}`; 200 con el plato; 400 VAL-02; 401; 403 AUTH-06; 404 PLATO-01
+- Reglas implementadas: RN-03 (`ROLES_QUE_GESTIONAN_PLATOS` en api/reglas.py); RN-04 ya existía (HU-04 y HU-06): aquí solo se comprueba con pruebas
+- Pruebas: test_plato.py (8)
+- Decisiones o supuestos (no vienen de entrevistas):
+  - Se puede cambiar un plato con el local abierto o cerrado, como pide RN-03 ("en cualquier momento"); con el local cerrado, RN-09 sigue pidiendo confirmar al abrir los que quedaron deshabilitados
+  - Repetir el mismo estado responde 200 y no un error: dos personas de cocina pueden tocar el mismo plato sin que una reciba un 422
+  - El administrador entra por su propio rol, no solo por tener asignado también el rol cocina
+  - El cambio no se guarda en `auditoria`: su columna `accion` solo admite acciones de pedidos y del local (sección 4). Si se quiere auditar, hace falta cambiar el esquema
+  - El menú de los clientes ya se vuelve a pedir cada 5 segundos (HU-04), así que el cambio se ve sin recargar; la pantalla de cocina también se vuelve a pedir
+  - Los pedidos ya confirmados no se tocan: el cambio solo escribe `plato.habilitado`
+  - No hay "crear ni editar platos": es de HU-17
 
 ## 15. Al terminar cada HU
 

@@ -5,9 +5,11 @@ C:.
 |   .gitattributes
 |   .gitignore
 |   ARTEFACTO.md
+|   ARTEFACTO_2.md
 |   docker-compose.yml
 |   Estructura.md
 |   INFORME.md
+|   PENDIENTES.md
 |   REGLAS.md
 |   
 +---backend_django
@@ -36,6 +38,7 @@ C:.
 |   |   |       __init__.py
 |   |   |       
 |   |   +---models
+|   |   |       auditoria.py
 |   |   |       menu.py
 |   |   |       pedido.py
 |   |   |       sesion.py
@@ -45,7 +48,9 @@ C:.
 |   |   +---repositorios
 |   |   |       cocina_repositorio.py
 |   |   |       cuenta_repositorio.py
+|   |   |       estado_repositorio.py
 |   |   |       historial_repositorio.py
+|   |   |       local_repositorio.py
 |   |   |       login_repositorio.py
 |   |   |       menu_repositorio.py
 |   |   |       pedido_repositorio.py
@@ -55,7 +60,9 @@ C:.
 |   |   +---rutas
 |   |   |       cocina_rutas.py
 |   |   |       cuenta_rutas.py
+|   |   |       estado_rutas.py
 |   |   |       historial_rutas.py
+|   |   |       local_rutas.py
 |   |   |       login_rutas.py
 |   |   |       menu_rutas.py
 |   |   |       oauth_rutas.py
@@ -66,7 +73,9 @@ C:.
 |   |   +---servicios
 |   |   |       cocina_servicio.py
 |   |   |       cuenta_servicio.py
+|   |   |       estado_servicio.py
 |   |   |       historial_servicio.py
+|   |   |       local_servicio.py
 |   |   |       login_servicio.py
 |   |   |       menu_servicio.py
 |   |   |       oauth_servicio.py
@@ -78,7 +87,9 @@ C:.
 |   |           base.py
 |   |           test_carrito.py
 |   |           test_cocina.py
+|   |           test_estado.py
 |   |           test_historial.py
+|   |           test_local.py
 |   |           test_login.py
 |   |           test_menu.py
 |   |           test_oauth.py
@@ -172,6 +183,7 @@ C:.
         |       Tarjeta.jsx
         |       
         +---configuracion
+        |       avancesCocina.js
         |       columnasCocina.js
         |       estadosPedido.js
         |       vistasPorRol.js
@@ -213,6 +225,7 @@ C:.
         |   |       
         |   +---cocina
         |   |       DetallePedido.jsx
+        |   |       Local.jsx
         |   |       PedidosCocina.jsx
         |   |       
         |   +---cuenta
@@ -243,7 +256,9 @@ C:.
         |       clienteHttp.js
         |       cocinaRepositorio.js
         |       cuentaRepositorio.js
+        |       estadoRepositorio.js
         |       historialRepositorio.js
+        |       localRepositorio.js
         |       loginRepositorio.js
         |       menuRepositorio.js
         |       pedidoRepositorio.js
@@ -259,6 +274,7 @@ C:.
         |           cuentaRutas.jsx
         |           historialRutas.jsx
         |           inicioRutas.jsx
+        |           localRutas.jsx
         |           loginRutas.jsx
         |           menuRutas.jsx
         |           pedidoRutas.jsx
@@ -268,7 +284,9 @@ C:.
         |       carritoServicio.js
         |       cocinaServicio.js
         |       cuentaServicio.js
+        |       estadoServicio.js
         |       historialServicio.js
+        |       localServicio.js
         |       loginServicio.js
         |       menuServicio.js
         |       pedidoServicio.js

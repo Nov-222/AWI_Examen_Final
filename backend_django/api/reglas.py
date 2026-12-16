@@ -9,6 +9,7 @@ PLATOS_ADVERTENCIA = 6
 ESTADOS_QUE_IMPIDEN_CERRAR = ("pendiente", "en_preparacion")
 ESTADO_AL_CERRAR = "no_recogido"  # RN-08: en que se convierte un pedido preparado al cerrar
 TRANSICIONES_COCINA = {"pendiente": "en_preparacion", "en_preparacion": "preparado", "preparado": "recogido"}
+ROLES_QUE_GESTIONAN_PLATOS = ("cocina", "administrador")  # RN-03
 
 
 # RN-01: un pedido solo admite modificaciones al momento de hacerlo; una vez enviado no se puede cambiar.
@@ -17,9 +18,15 @@ TRANSICIONES_COCINA = {"pendiente": "en_preparacion", "en_preparacion": "prepara
 # Prueba: tests/test_pedido.py::test_rn_01_...
 
 
+# RN-03: solo cocina o el administrador habilitan o deshabilitan un plato, en cualquier momento.
+# Origen: HU-11. Se exige en las rutas con @requiere_sesion(roles=ROLES_QUE_GESTIONAN_PLATOS) (constante de arriba):
+# otro rol recibe 403 "AUTH-06". "En cualquier momento" es con el local abierto o cerrado, sin otra condicion.
+# Prueba: tests/test_plato.py::test_rn_03_...
+
+
 # RN-04: un plato deshabilitado no se puede pedir; lo ya confirmado continua.
 # Origen: HU-04, HU-06, HU-11. En el menu se informa; al comprar (HU-06) responde 422 "RN-04".
-# Prueba: tests/test_menu.py::test_rn_04_..., tests/test_pedido.py::test_rn_04_...
+# Prueba: tests/test_menu.py::test_rn_04_..., tests/test_pedido.py::test_rn_04_..., tests/test_plato.py::test_rn_04_...
 def plato_se_puede_pedir(habilitado):
     return bool(habilitado)
 
