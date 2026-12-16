@@ -3,3 +3,4 @@ Al agregar un archivo de modelos, importalo aqui para que Django lo registre."""
 from .usuario import Identidad, Rol, Usuario, UsuarioRol  # noqa: F401
 from .sesion import CodigoOAuth, TokenRefresco  # noqa: F401
 from .menu import Configuracion, DisponibilidadDiaria, Plato
+from .pedido import DetallePedido, Pedido  # noqa: F401

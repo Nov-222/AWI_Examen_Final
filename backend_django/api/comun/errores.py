@@ -20,3 +20,6 @@ SESION_INVALIDA = ("AUTH-05", "La sesión no es válida o ya venció. Inicia ses
 SIN_PERMISO = ("AUTH-06", "No tienes permiso para esta acción.")
 CORREO_REPETIDO = ("REG-01", "Ya existe una cuenta con ese correo. Inicia sesión o usa otro correo.")
 PERFIL_INCOMPLETO = ("PERFIL-01", "Completa tu teléfono para poder usar el sistema.")
+
+# HU-06 (las reglas RN-xx responden con su propio codigo, definido en reglas.py)
+PLATO_INEXISTENTE = ("PED-01", "Uno de los platos del pedido ya no existe. Quítalo del carrito.")
