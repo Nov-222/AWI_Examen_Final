@@ -7,7 +7,7 @@ services:
       - pgdata:/var/lib/postgresql/data                    # los datos sobreviven a reinicios
       - ./db/init:/docker-entrypoint-initdb.d:ro           # esquema, catalogo y permisos (solo con volumen vacio)
     ports:
-      - "127.0.0.1:5433:5432"                              # solo desde la propia maquina (DBeaver, psql)
+      - "5433:5432"                              # solo desde la propia maquina (DBeaver, psql)
     healthcheck:
       # -h 127.0.0.1 es necesario: durante la creacion inicial el servidor temporal solo escucha por socket
       # y sin esto la base se marcaria como lista antes de terminar de crear las tablas.
